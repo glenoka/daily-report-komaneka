@@ -6,7 +6,7 @@
     <style>
         @page {
             size: A4 landscape;
-            margin: 6mm 6mm 7mm 6mm;
+            margin: 4mm 6mm 4mm 6mm;
         }
 
         body {
@@ -49,22 +49,6 @@
             color: #666;
             white-space: nowrap;
         }
-
-        /* ── Stats ── */
-        .stats-row {
-            margin-bottom: 3pt;
-            font-size: 6.5pt;
-        }
-        .stat-pill {
-            display: inline-block;
-            background: #f0f0f0;
-            border: 0.4pt solid #ccc;
-            border-radius: 6pt;
-            padding: 0.8pt 4.5pt;
-            margin-right: 2.5pt;
-        }
-        .stat-warn { background: #fef3c7; border-color: #f59e0b; color: #d97706; }
-        .stat-dang { background: #fee2e2; border-color: #ef4444; color: #dc2626; }
 
         /* ── Room Table ── */
         table.data-table {
@@ -157,26 +141,9 @@
             color: #555;
             margin-right: 2.5pt;
         }
-
-        /* ── Footer (sits inside bottom 7mm margin safely) ── */
-        .pdf-footer {
-            position: fixed;
-            bottom: -4.5mm;
-            left: 0;
-            right: 0;
-            font-size: 5.5pt;
-            color: #999;
-            text-align: right;
-            padding-top: 1pt;
-            border-top: 0.35pt solid #e0e0e0;
-        }
     </style>
 </head>
 <body>
-    <div class="pdf-footer">
-        Generated {{ now()->format('d M Y H:i') }} &nbsp;|&nbsp; {{ $sheet->hotel->name ?? 'Komaneka' }}
-    </div>
-
     <!-- Header -->
     <div class="header">
         <table class="header-table">
@@ -190,23 +157,6 @@
                 </td>
             </tr>
         </table>
-    </div>
-
-    <!-- Stats -->
-    @php
-        $filled  = $entries->filter(fn($e) => trim((string)$e->note) !== '')->count();
-        $warns   = $entries->filter(fn($e) => $e->flag_warning)->count();
-        $dangers = $entries->filter(fn($e) => $e->flag_danger)->count();
-    @endphp
-    <div class="stats-row">
-        <span class="stat-pill">{{ $entries->count() }} Rooms</span>
-        <span class="stat-pill">{{ $filled }} Notes</span>
-        @if($warns > 0)
-            <span class="stat-pill stat-warn"><strong>!</strong> {{ $warns }} Warning</span>
-        @endif
-        @if($dangers > 0)
-            <span class="stat-pill stat-dang"><strong>!!</strong> {{ $dangers }} Danger</span>
-        @endif
     </div>
 
     <!-- Room Table -->
