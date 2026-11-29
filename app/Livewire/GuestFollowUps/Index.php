@@ -215,7 +215,7 @@ class Index extends Component
                 'new_value'    => $h->new_value,
                 'user_name'    => $h->user_name,
                 'created_at'   => $h->created_at?->diffForHumans() ?? '',
-                'can_revert'   => $h->old_value !== null && $h->action !== 'deleted',
+                'can_revert'   => ($h->old_value !== null || ($h->new_value !== null && $h->new_value !== '')) && $h->action !== 'deleted',
             ])
             ->toArray();
 
@@ -356,12 +356,17 @@ class Index extends Component
         $sheet   = $this->getOrCreateSheet();
         $history = $sheet->histories()->whereKey($historyId)->firstOrFail();
 
-        $restoreValue = (string) ($history->old_value ?? '');
+        $oldVal = (string) ($history->old_value ?? '');
+        $newVal = (string) ($history->new_value ?? '');
 
         if ($history->target_type === 'room' && $history->target_id) {
             $entry = $sheet->entries()->whereKey($history->target_id)->first();
             if ($entry) {
                 $currentValue = (string) ($entry->note ?? '');
+                $restoreValue = (trim($newVal) !== '' && trim($currentValue) !== trim($newVal))
+                    ? $newVal
+                    : $oldVal;
+
                 $entry->update([
                     'note'       => $restoreValue,
                     'updated_by' => auth()->id(),
@@ -384,6 +389,10 @@ class Index extends Component
             $sn = $history->target_id ? $sheet->specialNotes()->whereKey($history->target_id)->first() : null;
             if ($sn) {
                 $currentValue = (string) ($sn->content ?? '');
+                $restoreValue = (trim($newVal) !== '' && trim($currentValue) !== trim($newVal))
+                    ? $newVal
+                    : $oldVal;
+
                 $sn->update([
                     'content'    => $restoreValue,
                     'updated_by' => auth()->id(),
@@ -391,6 +400,7 @@ class Index extends Component
                 $this->specialNoteContents[$sn->id] = $restoreValue;
             } else {
                 $currentValue = '';
+                $restoreValue = trim($newVal) !== '' ? $newVal : $oldVal;
                 $maxOrder     = (int) $sheet->specialNotes()->max('sort_order');
                 $sn           = $sheet->specialNotes()->create([
                     'content'    => $restoreValue,

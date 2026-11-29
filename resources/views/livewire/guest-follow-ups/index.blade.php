@@ -103,8 +103,8 @@
                                     <template x-if="h.can_revert">
                                         <button
                                             type="button"
-                                            @click="$wire.revertHistory(h.id); Alpine.store('historyModal').close();"
-                                            class="shrink-0 text-[11px] font-semibold text-accent hover:underline whitespace-nowrap"
+                                            @click="await $wire.revertHistory(h.id); Alpine.store('historyModal').close();"
+                                            class="shrink-0 text-[11px] font-semibold text-accent hover:underline whitespace-nowrap cursor-pointer"
                                             title="Revert to this version"
                                         >↩ Revert</button>
                                     </template>
@@ -421,6 +421,13 @@
                                         expanded: false,
                                         get isLong() { return this.val && this.val.length > 60; },
                                         timer: null,
+                                        init() {
+                                            this.$watch('$wire.roomNotes[{{ $entry->id }}]', (v) => {
+                                                if (v !== undefined && v !== this.val) {
+                                                    this.val = v;
+                                                }
+                                            });
+                                        },
                                         onInput() {
                                             clearTimeout(this.timer);
                                             this.timer = setTimeout(() => $wire.saveRoomNote({{ $entry->id }}, this.val), 1200);
@@ -536,6 +543,13 @@
                                         expanded: false,
                                         get isLong() { return this.val && this.val.length > 60; },
                                         timer: null,
+                                        init() {
+                                            this.$watch('$wire.specialNoteContents[{{ $sn->id }}]', (v) => {
+                                                if (v !== undefined && v !== this.val) {
+                                                    this.val = v;
+                                                }
+                                            });
+                                        },
                                         onInput() {
                                             clearTimeout(this.timer);
                                             this.timer = setTimeout(() => $wire.saveSpecialNote({{ $sn->id }}, this.val), 1200);
