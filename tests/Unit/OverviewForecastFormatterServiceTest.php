@@ -140,4 +140,25 @@ class OverviewForecastFormatterServiceTest extends TestCase
 
         $this->assertEquals($expected, $lines);
     }
+
+    public function test_formats_forecast_for_tomorrow_with_check_ins_and_check_outs(): void
+    {
+        $input = [
+            'projected_occupancy' => 25.50,
+            'rooms_projected' => 18,
+            'expected_check_ins' => 6,
+            'expected_check_outs' => 4,
+        ];
+
+        $lines = $this->formatter->formatForecastTomorrow($input);
+
+        $expected = [
+            'Projected Occupancy: 25.50%',
+            'Rooms Projected: 18 Rooms',
+            'Check-ins: 6 Rooms',
+            'Check-outs: 4 Rooms',
+        ];
+
+        $this->assertEquals($expected, $lines);
+    }
 }

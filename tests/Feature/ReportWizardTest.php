@@ -81,7 +81,9 @@ class ReportWizardTest extends TestCase
         Livewire::test(Wizard::class, ['report' => $this->report])
             ->assertSet('currentTab', 'general_information')
             ->assertSee("Today's Overview", false)
-            ->assertSee("Forecast for Tomorrow", false);
+            ->assertSee("Forecast for Tomorrow", false)
+            ->assertSeeHtml('id="forecast_check_outs"')
+            ->assertSeeHtml('wire:model.live.debounce.300ms="forecastData.expected_check_outs"');
     }
 
     public function test_tab_2_guest_experience_saves_paragraph_text_without_normalization(): void

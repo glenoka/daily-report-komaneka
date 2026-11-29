@@ -38,11 +38,19 @@ class Index extends Component
     public string $whatsAppMarkdown = '';
     public bool $showWhatsAppModal = false;
 
-    public function openWhatsAppModal(int $reportId, \App\Services\WhatsAppReportFormatterService $formatter): void
+    public bool $showDeleteModal = false;
+    public ?int $reportIdToDelete = null;
+    public ?string $reportDateToDelete = null;
+    public ?string $reportHotelToDelete = null;
+
+    public function openWhatsAppModal(int|string $reportId, \App\Services\WhatsAppReportFormatterService $formatter): void
     {
-        $report = DailyReport::with(['hotel', 'template', 'creator', 'sections.items'])->findOrFail($reportId);
+        $report = DailyReport::with(['hotel', 'template', 'creator', 'sections.items'])
+            ->where('id', $reportId)
+            ->orWhere('uid', $reportId)
+            ->firstOrFail();
         $this->authorize('view', $report);
-        $this->selectedReportId = $reportId;
+        $this->selectedReportId = $report->id;
         $this->whatsAppMarkdown = $formatter->format($report);
         $this->showWhatsAppModal = true;
     }
@@ -85,11 +93,50 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function deleteReport(DailyReport $report): void
+    public function confirmDelete(int|string $reportId): void
     {
+        $report = DailyReport::with('hotel')->where('id', $reportId)->orWhere('uid', $reportId)->firstOrFail();
+        $this->authorize('delete', $report);
+
+        $this->reportIdToDelete = $report->id;
+        $this->reportDateToDelete = $report->formatted_date;
+        $this->reportHotelToDelete = $report->hotel?->name;
+        $this->showDeleteModal = true;
+    }
+
+    public function cancelDelete(): void
+    {
+        $this->showDeleteModal = false;
+        $this->reportIdToDelete = null;
+        $this->reportDateToDelete = null;
+        $this->reportHotelToDelete = null;
+    }
+
+    public function deleteConfirmed(): void
+    {
+        if (!$this->reportIdToDelete) {
+            return;
+        }
+
+        $this->deleteReport($this->reportIdToDelete);
+    }
+
+    public function deleteReport(int|string|DailyReport $report): void
+    {
+        if (!$report instanceof DailyReport) {
+            $report = DailyReport::where('id', $report)
+                ->orWhere('uid', $report)
+                ->firstOrFail();
+        }
+
         $this->authorize('delete', $report);
 
         $report->delete();
+
+        $this->showDeleteModal = false;
+        $this->reportIdToDelete = null;
+        $this->reportDateToDelete = null;
+        $this->reportHotelToDelete = null;
 
         session()->flash('success', 'Report draft deleted successfully.');
     }

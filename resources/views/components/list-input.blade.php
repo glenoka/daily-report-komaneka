@@ -1,6 +1,7 @@
 @props([
     'name' => '',
     'label' => '',
+    'prefix' => null,
     'value' => '',
     'placeholder' => "Paste or type list items here (bullets and numbers are cleaned automatically)…",
     'rows' => 5,
@@ -39,16 +40,19 @@ x-init="
         }
     });
 "
-class="space-y-1.5">
+class="space-y-2">
     <div class="flex items-center justify-between gap-2">
-        <label for="{{ $name }}" class="block text-sm font-semibold text-ink">
-            {{ $label }}
+        <label for="{{ $name }}" class="inline-flex items-center gap-2 text-sm font-semibold text-ink">
+            @if($prefix)
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-badge-bg text-accent font-bold text-[11px] shrink-0">{{ $prefix }}</span>
+            @endif
+            <span>{{ $label }}</span>
             @if($required)
                 <span class="text-purple font-bold">*</span>
             @endif
         </label>
 
-        <span class="badge badge--neutral tabular-nums" x-text="`${itemCount} ${itemCount === 1 ? 'item' : 'items'}`"></span>
+        <span class="text-xs text-ink-light tabular-nums" x-text="`${itemCount} ${itemCount === 1 ? 'item' : 'items'}`"></span>
     </div>
 
     @if($helper)

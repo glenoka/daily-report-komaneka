@@ -24,11 +24,33 @@
     </div>
 
     @if (session()->has('success'))
-        <div class="card-surface flex items-center gap-2.5 bg-surface px-4 py-3.5 text-sm text-ink" role="status">
-            <svg class="h-4 w-4 shrink-0 text-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>{{ session('success') }}</span>
+        <div x-data="{ show: true }"
+             x-show="show"
+             x-init="setTimeout(() => show = false, 5000)"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-2"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-2"
+             class="card-surface flex items-center justify-between gap-3 bg-surface border-l-4 border-l-green px-4 py-3.5 text-sm text-ink shadow-sm"
+             role="status">
+            <div class="flex items-center gap-2.5">
+                <div class="h-6 w-6 rounded-full bg-green/10 text-green flex items-center justify-center shrink-0">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <span class="font-medium text-ink">{{ session('success') }}</span>
+            </div>
+            <button type="button"
+                    @click="show = false"
+                    class="text-ink-muted hover:text-ink p-1 rounded-md transition-colors"
+                    aria-label="Close notification">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
         </div>
     @endif
 
@@ -242,8 +264,7 @@
 
                                         @if($report->isDraft() && auth()->user()->can('delete', $report))
                                             <button type="button"
-                                                    wire:click="deleteReport({{ $report->id }})"
-                                                    wire:confirm="Are you sure you want to delete this draft report? This cannot be undone."
+                                                    wire:click="confirmDelete({{ $report->id }})"
                                                     class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-muted transition-colors hover:bg-surface-muted hover:text-purple"
                                                     title="Delete draft"
                                                     aria-label="Delete draft">
@@ -407,5 +428,77 @@
                 </div>
             </div>
         </div>
+    @endif
+
+    <!-- Delete Confirmation Modal -->
+    @if($showDeleteModal)
+        <div style="position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;"
+             role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+
+            {{-- Backdrop --}}
+            <div wire:click="cancelDelete"
+                 style="position:fixed;inset:0;background:rgba(0,0,0,0.45);"></div>
+
+            {{-- Modal --}}
+            <div x-data="{ loading: false }"
+                 style="position:relative;z-index:10;width:100%;max-width:300px;background:#fff;border-radius:24px;padding:24px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.18);animation:drModalIn .18s ease;">
+
+                {{-- Icon --}}
+                <div style="width:36px;height:36px;margin:0 auto 12px;border-radius:50%;background:#fee2e2;display:flex;align-items:center;justify-content:center;color:#ef4444;">
+                    <svg style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 8v5"/>
+                        <path d="M12 16h.01"/>
+                    </svg>
+                </div>
+
+                {{-- Title --}}
+                <h3 id="delete-modal-title" style="font-size:16px;font-weight:600;color:#222;margin:0 0 6px;">
+                    Delete report
+                </h3>
+
+                {{-- Description --}}
+                <p style="font-size:11px;line-height:1.6;color:#6b7280;margin:0 0 20px;">
+                    Are you sure you want to delete this report?<br>
+                    This action cannot be undone.
+                </p>
+
+                {{-- Actions --}}
+                <div style="display:flex;gap:8px;">
+                    <button type="button"
+                            wire:click="cancelDelete"
+                            :disabled="loading"
+                            style="flex:1;height:34px;border:none;border-radius:5px;font-size:11px;font-weight:500;cursor:pointer;background:#f0f1f2;color:#374151;transition:opacity .2s;"
+                            onmouseenter="this.style.opacity='.8'"
+                            onmouseleave="this.style.opacity='1'">
+                        Cancel
+                    </button>
+
+                    <button type="button"
+                            :disabled="loading"
+                            @click="loading = true; $wire.deleteConfirmed().finally(() => loading = false)"
+                            style="flex:1;height:34px;border:none;border-radius:5px;font-size:11px;font-weight:500;cursor:pointer;background:#ef4444;color:#fff;transition:opacity .2s;display:inline-flex;align-items:center;justify-content:center;gap:5px;"
+                            onmouseenter="this.style.opacity='.85'"
+                            onmouseleave="this.style.opacity='1'">
+                        <span x-show="!loading">Delete</span>
+                        <span x-show="loading" style="display:inline-flex;align-items:center;gap:4px;">
+                            <svg style="width:13px;height:13px;animation:spin 1s linear infinite;" viewBox="0 0 24 24" fill="none">
+                                <circle style="opacity:.25" cx="12" cy="12" r="10" stroke="#fff" stroke-width="4"/>
+                                <path style="opacity:.75" fill="#fff" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                            </svg>
+                            <span>Deleting…</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            @keyframes drModalIn {
+                from { opacity: 0; transform: translateY(6px) scale(.97); }
+                to   { opacity: 1; transform: translateY(0)   scale(1); }
+            }
+            @keyframes spin { to { transform: rotate(360deg); } }
+        </style>
     @endif
 </div>

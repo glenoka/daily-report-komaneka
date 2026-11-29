@@ -207,6 +207,31 @@ class ReportIndexTest extends TestCase
         $this->assertDatabaseMissing('daily_reports', ['id' => $draft->id]);
     }
 
+    public function test_creator_can_delete_draft_report_via_confirmation_modal(): void
+    {
+        $action = app(CreateDailyReport::class);
+        $draft = $action->execute($this->hotelA, $this->userA, '2026-11-20');
+
+        $this->actingAs($this->userA);
+
+        $testable = Livewire::test(Index::class)
+            ->assertSet('showDeleteModal', false)
+            ->call('confirmDelete', $draft->id)
+            ->assertSet('showDeleteModal', true)
+            ->assertSee('Delete report')
+            ->call('cancelDelete')
+            ->assertSet('showDeleteModal', false);
+
+        $this->assertDatabaseHas('daily_reports', ['id' => $draft->id]);
+
+        $testable->call('confirmDelete', $draft->id)
+            ->call('deleteConfirmed')
+            ->assertSet('showDeleteModal', false)
+            ->assertSee('Report draft deleted successfully.');
+
+        $this->assertDatabaseMissing('daily_reports', ['id' => $draft->id]);
+    }
+
     public function test_completed_report_displays_direct_download_actions(): void
     {
         $action = app(CreateDailyReport::class);
