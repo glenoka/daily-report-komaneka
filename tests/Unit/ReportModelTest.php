@@ -9,11 +9,30 @@ use App\Models\ReportSection;
 use App\Models\ReportTemplate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ReportModelTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_daily_report_generates_uuid_route_key(): void
+    {
+        $hotel = Hotel::create(['name' => 'Komaneka at Bisma', 'code' => 'KB']);
+        $user = User::create(['name' => 'John', 'email' => 'john@hotel.com', 'password' => 'pass', 'role' => 'user', 'hotel_id' => $hotel->id]);
+
+        $report = DailyReport::create([
+            'hotel_id' => $hotel->id,
+            'report_date' => '2026-11-24',
+            'created_by' => $user->id,
+            'status' => 'draft',
+        ]);
+
+        $this->assertNotNull($report->uid);
+        $this->assertTrue(Str::isUuid($report->uid));
+        $this->assertSame('uid', $report->getRouteKeyName());
+        $this->assertSame($report->uid, $report->getRouteKey());
+    }
 
     public function test_daily_report_relations_and_cascade_deletion(): void
     {

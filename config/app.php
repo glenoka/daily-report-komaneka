@@ -17,6 +17,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Default Login Email
+    |--------------------------------------------------------------------------
+    |
+    | The PIN login screen authenticates this account using the entered PIN.
+    |
+    */
+
+    'default_login_email' => env('DEFAULT_LOGIN_EMAIL', 'admin@hotel.com'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

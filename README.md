@@ -72,12 +72,17 @@ A dedicated hotel operations web application designed to streamline daily operat
    ```
 
 ## Demo Credentials
+The login screen accepts a 4-character PIN only. It authenticates the account set by
+`DEFAULT_LOGIN_EMAIL` (default: `admin@hotel.com`).
+
 - **Admin Manager (Global Property Audit):**
   - Email: `admin@hotel.com`
-  - Password: `password`
+  - PIN: `1234`
 - **Report Officer (Property Assigned):**
   - Email: `staff@hotel.com`
-  - Password: `password`
+  - PIN: `1234`
+
+To log in as the report officer, set `DEFAULT_LOGIN_EMAIL=staff@hotel.com` in `.env`.
 
 ## Project Documentation & Operational Guides
 Detailed specifications and production documentation are maintained in the [`plan/`](plan/) directory:

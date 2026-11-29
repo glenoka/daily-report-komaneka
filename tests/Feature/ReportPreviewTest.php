@@ -12,6 +12,7 @@ use App\Models\User;
 use Database\Seeders\DepartmentSeeder;
 use Database\Seeders\ReportTemplateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -52,6 +53,21 @@ class ReportPreviewTest extends TestCase
         $response->assertSee('Komaneka at Bisma');
         $response->assertSee('24 November 2026');
         $response->assertSee('Tuesday');
+    }
+
+    public function test_preview_route_uses_uuid_instead_of_sequential_id(): void
+    {
+        $this->actingAs($this->user);
+
+        $this->assertNotNull($this->report->uid);
+        $this->assertTrue(Str::isUuid($this->report->uid));
+
+        $url = route('reports.preview', $this->report);
+        $this->assertStringContainsString('/reports/'.$this->report->uid.'/preview', $url);
+        $this->assertStringNotContainsString('/reports/'.$this->report->id.'/preview', $url);
+
+        $this->get($url)->assertOk();
+        $this->get('/reports/'.$this->report->id.'/preview')->assertNotFound();
     }
 
     public function test_preview_removes_header_and_footer_and_renders_whatsapp_markdown_preview(): void

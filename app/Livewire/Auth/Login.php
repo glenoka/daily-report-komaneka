@@ -10,11 +10,8 @@ use Livewire\Component;
 #[Layout('layouts.guest')]
 class Login extends Component
 {
-    #[Rule(['required', 'string', 'email'])]
-    public string $email = '';
-
-    #[Rule(['required', 'string'])]
-    public string $password = '';
+    #[Rule(['required', 'string', 'size:4'])]
+    public string $pin = '';
 
     public bool $remember = false;
 
@@ -22,13 +19,13 @@ class Login extends Component
     {
         $this->validate();
 
-        if (!Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
-            $this->addError('email', trans('auth.failed'));
+        $defaultEmail = config('app.default_login_email', 'admin@hotel.com');
+        if (!Auth::attempt(['email' => $defaultEmail, 'password' => $this->pin], $this->remember)) {
+            $this->addError('pin', trans('auth.failed'));
             return;
         }
 
         session()->regenerate();
-
         return redirect()->intended(route('dashboard'));
     }
 

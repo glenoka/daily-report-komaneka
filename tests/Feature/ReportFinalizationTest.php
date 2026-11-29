@@ -60,11 +60,14 @@ class ReportFinalizationTest extends TestCase
         $this->actingAs($this->user);
 
         Livewire::test(Preview::class, ['report' => $this->report])
-            ->assertSee('Create Report')
+            ->assertSee('Publish report')
+            ->assertDontSee('Back to Editing')
+            ->assertDontSee('Back to Wizard')
             ->call('finalizeReport')
             ->assertSee('Daily Report finalized successfully')
-            ->assertSee('Download DOCX')
+            ->assertSee('Download Word')
             ->assertSee('Download PDF')
+            ->assertSee('Print')
             ->assertSee('Revise Report');
 
         $this->report->refresh();

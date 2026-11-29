@@ -41,15 +41,14 @@ class AuthTest extends TestCase
 
         $user = User::create([
             'name' => 'Test User',
-            'email' => 'user@hotel.com',
-            'password' => bcrypt('password'),
+            'email' => config('app.default_login_email', 'admin@hotel.com'),
+            'password' => bcrypt('1234'),
             'role' => 'user',
             'hotel_id' => $hotel->id,
         ]);
 
         Livewire::test(\App\Livewire\Auth\Login::class)
-            ->set('email', 'user@hotel.com')
-            ->set('password', 'password')
+            ->set('pin', '1234')
             ->call('login')
             ->assertHasNoErrors()
             ->assertRedirect(route('dashboard'));
@@ -57,7 +56,7 @@ class AuthTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_users_cannot_authenticate_with_invalid_password(): void
+    public function test_users_cannot_authenticate_with_invalid_pin(): void
     {
         $hotel = Hotel::create([
             'name' => 'Komaneka at Bisma',
@@ -67,17 +66,26 @@ class AuthTest extends TestCase
 
         User::create([
             'name' => 'Test User',
-            'email' => 'user@hotel.com',
-            'password' => bcrypt('password'),
+            'email' => config('app.default_login_email', 'admin@hotel.com'),
+            'password' => bcrypt('1234'),
             'role' => 'user',
             'hotel_id' => $hotel->id,
         ]);
 
         Livewire::test(\App\Livewire\Auth\Login::class)
-            ->set('email', 'user@hotel.com')
-            ->set('password', 'wrong-password')
+            ->set('pin', '9999')
             ->call('login')
-            ->assertHasErrors(['email']);
+            ->assertHasErrors(['pin']);
+
+        $this->assertGuest();
+    }
+
+    public function test_pin_must_be_exactly_four_characters(): void
+    {
+        Livewire::test(\App\Livewire\Auth\Login::class)
+            ->set('pin', '123')
+            ->call('login')
+            ->assertHasErrors(['pin']);
 
         $this->assertGuest();
     }

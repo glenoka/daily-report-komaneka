@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIN Login — Ubud Live Clock</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#242a31;--muted:#66717d;--border:#dfe4e8}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:#f3f5f6}
+.screen{width:min(100%,420px);min-height:min(850px,calc(100vh - 48px));overflow:hidden;position:relative;border-radius:34px;background:#fff;box-shadow:0 24px 70px rgba(30,40,50,.14);display:flex;flex-direction:column}
+.hero{min-height:450px;padding:32px 30px 100px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 90% 8%,rgba(255,229,212,.92),transparent 40%),linear-gradient(160deg,#ee8553 0%,#e58a62 25%,#7cc6ce 68%,#b9e9e7 100%);color:white}
+.status{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;opacity:.9}
+.status-icons{display:flex;gap:6px;align-items:center}.bars{height:11px;display:flex;align-items:flex-end;gap:2px}.bars span{width:3px;background:white;border-radius:3px}.bars span:nth-child(1){height:4px}.bars span:nth-child(2){height:6px}.bars span:nth-child(3){height:8px}.bars span:nth-child(4){height:10px}.wifi{width:13px;height:9px;border:2px solid white;border-bottom:0;border-left-color:transparent;border-right-color:transparent;border-radius:50%}.battery{width:18px;height:9px;border:1.5px solid white;border-radius:3px;position:relative}.battery:after{content:"";position:absolute;inset:2px 3px;background:white;border-radius:1px}
+.hero-copy{text-align:center;margin-top:64px}.eyebrow{font-size:13px;letter-spacing:.05em;opacity:.88}.clock{font-size:clamp(58px,15vw,76px);font-weight:700;letter-spacing:-.06em;line-height:1;margin:12px 0 12px;text-shadow:0 2px 16px rgba(255,255,255,.12);font-variant-numeric:tabular-nums}.date{font-size:15px;font-weight:500;opacity:.94}.location{font-size:13px;opacity:.82;margin-top:8px}
+.wave{position:absolute;bottom:28px;left:-5%;width:110%;height:110px;opacity:.55}.wave path{fill:none;stroke:#fff;stroke-width:2.2}
+.login-card{z-index:2;margin:-78px 22px 24px;padding:28px 24px 24px;position:relative;border-radius:28px;background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.85);box-shadow:0 15px 38px rgba(35,48,60,.12);backdrop-filter:blur(14px)}
+.lock{margin:0 auto 16px;width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:#f1f4f5;color:#29333b}
+h1{margin:0;font-size:24px;letter-spacing:-.035em;text-align:center}.hint{margin:8px 0 22px;text-align:center;color:var(--muted);font-size:13px}
+.pin-row{display:flex;justify-content:center;gap:12px;margin-bottom:22px}.pin{width:54px;height:58px;border:1.5px solid var(--border);border-radius:14px;background:#fff;text-align:center;font-size:25px;font-weight:600;color:var(--ink);outline:none;transition:.18s ease}.pin:focus{border-color:#2e6973;box-shadow:0 0 0 3px rgba(46,105,115,.12);transform:translateY(-1px)}
+.btn{width:100%;border:0;border-radius:15px;background:#252b32;color:#fff;height:54px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s ease}.btn:hover{background:#171c22;transform:translateY(-1px)}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.message{min-height:18px;text-align:center;font-size:12px;margin-top:12px;color:#68727d}.footer{margin-top:auto;text-align:center;color:#a1a8af;font-size:11px;padding:0 20px 22px}
+@media(max-width:380px){body{padding:12px}.screen{min-height:calc(100vh - 24px);border-radius:28px}.hero{padding-left:22px;padding-right:22px}.login-card{margin-left:16px;margin-right:16px;padding:24px 18px}.pin-row{gap:8px}.pin{width:48px;height:54px}}
+
+/* GSAP animation states */
+.screen { opacity: 0; transform: translateY(24px) scale(.985); }
+.hero { background-size: 140% 140%; }
+.hero-copy > * { opacity: 0; transform: translateY(18px); }
+.login-card { opacity: 0; transform: translateY(36px) scale(.98); }
+.lock { transform: scale(.7) rotate(-12deg); opacity: 0; }
+.pin { transform: translateY(12px); opacity: 0; }
+.btn { opacity: 0; transform: translateY(12px); }
+.wave { transform: translateX(-4%); }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<section class="hero">
+<div class="status"><span id="statusTime">--:--</span><div class="status-icons"><div class="bars"><span></span><span></span><span></span><span></span></div><div class="wifi"></div><div class="battery"></div></div></div>
+<div class="hero-copy">
+<div class="eyebrow">LOCAL TIME · UBUD</div>
+<div class="clock" id="liveClock">--:--</div>
+<div class="date" id="liveDate">Loading date…</div>
+<div class="location">Ubud, Bali · Indonesia</div>
+</div>
+<svg class="wave" viewBox="0 0 500 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 82 C100 105 155 45 230 70 S350 112 500 30"/><path d="M0 96 C100 118 165 62 240 84 S360 120 500 50" opacity=".4"/></svg>
+</section>
+<section class="login-card">
+<div class="lock" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3"/></svg></div>
+<h1>Enter PIN</h1><p class="hint">Enter your 4-character PIN to sign in</p>
+<form id="pinForm"><div class="pin-row"><input class="pin" inputmode="text" autocomplete="one-time-code" maxlength="1" aria-label="PIN character 1"><input class="pin" inputmode="text" maxlength="1" aria-label="PIN character 2"><input class="pin" inputmode="text" maxlength="1" aria-label="PIN character 3"><input class="pin" inputmode="text" maxlength="1" aria-label="PIN character 4"></div><button class="btn" type="submit">Login</button><div class="message" id="message" aria-live="polite"></div></form>
+</section><div class="footer">Secure access · Daily Reporting System</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+const tz='Asia/Makassar';
+
+// GSAP entrance and interaction animations
+if (window.gsap) {
+  const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
+  intro.to(".screen", { opacity: 1, y: 0, scale: 1, duration: .75 })
+    .to(".hero-copy > *", { opacity: 1, y: 0, stagger: .12, duration: .55 }, "-=.35")
+    .to(".login-card", { opacity: 1, y: 0, scale: 1, duration: .65 }, "-=.25")
+    .to(".lock", { opacity: 1, scale: 1, rotation: 0, duration: .5, ease: "back.out(1.8)" }, "-=.35")
+    .to(".pin", { opacity: 1, y: 0, stagger: .08, duration: .35 }, "-=.2")
+    .to(".btn", { opacity: 1, y: 0, duration: .4 }, "-=.15");
+  gsap.to(".hero", { backgroundPosition: "100% 100%", duration: 12, repeat: -1, yoyo: true, ease: "sine.inOut" });
+  gsap.to(".wave", { x: "4%", duration: 5, repeat: -1, yoyo: true, ease: "sine.inOut" });
+  gsap.to(".lock", { y: -3, duration: 2, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 1.3 });
+  document.querySelectorAll(".pin").forEach((pin) => {
+    pin.addEventListener("focus", () => gsap.to(pin, { scale: 1.06, duration: .16, ease: "power2.out" }));
+    pin.addEventListener("blur", () => gsap.to(pin, { scale: 1, duration: .16 }));
+  });
+  const loginButton = document.querySelector(".btn");
+  loginButton.addEventListener("mouseenter", () => gsap.to(loginButton, { scale: 1.025, duration: .18 }));
+  loginButton.addEventListener("mouseleave", () => gsap.to(loginButton, { scale: 1, duration: .18 }));
+}
+
+const clockEl=document.getElementById('liveClock'),dateEl=document.getElementById('liveDate'),statusEl=document.getElementById('statusTime');
+function updateClock(){
+ const now=new Date();
+ clockEl.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(now);
+ statusEl.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(now);
+ dateEl.textContent=new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(now);
+}
+updateClock();setInterval(updateClock,1000);
+const inputs=[...document.querySelectorAll('.pin')],form=document.getElementById('pinForm'),message=document.getElementById('message');inputs[0].focus();
+inputs.forEach((input,i)=>{input.addEventListener('input',()=>{input.value=input.value.slice(-1);if(input.value&&i<inputs.length-1)inputs[i+1].focus();message.textContent='';});input.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!input.value&&i>0)inputs[i-1].focus();if(e.key==='ArrowLeft'&&i>0)inputs[i-1].focus();if(e.key==='ArrowRight'&&i<inputs.length-1)inputs[i+1].focus();});});
+inputs[0].addEventListener('paste',e=>{e.preventDefault();const pasted=e.clipboardData.getData('text').slice(0,4);pasted.split('').forEach((ch,i)=>{if(inputs[i])inputs[i].value=ch;});inputs[Math.min(pasted.length,3)].focus();});
+form.addEventListener('submit',e=>{e.preventDefault();const pin=inputs.map(i=>i.value).join('');if(pin.length!==4){message.textContent='Please enter all 4 PIN characters.';if(window.gsap)gsap.fromTo('.pin-row',{x:-7},{x:7,duration:.06,repeat:5,yoyo:true,onComplete:()=>gsap.set('.pin-row',{x:0})});inputs.find(i=>!i.value)?.focus();return;}message.textContent='Demo UI only — connect this form to your authentication endpoint.';});
+</script>
+</body></html>

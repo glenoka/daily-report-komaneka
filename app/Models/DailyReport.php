@@ -7,12 +7,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class DailyReport extends Model
 {
     use HasFactory;
 
     protected $fillable = [
+        'uid',
         'hotel_id',
         'report_template_id',
         'report_date',
@@ -28,6 +30,20 @@ class DailyReport extends Model
             'report_date' => 'date:Y-m-d',
             'completed_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $report): void {
+            if (empty($report->uid)) {
+                $report->uid = (string) Str::uuid();
+            }
+        });
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'uid';
     }
 
     public function hotel(): BelongsTo

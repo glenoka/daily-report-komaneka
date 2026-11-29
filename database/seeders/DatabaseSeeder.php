@@ -14,6 +14,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $defaultPin = '1234';
+
         $hotel = Hotel::firstOrCreate(
             ['code' => 'KB'],
             [
@@ -26,7 +28,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@hotel.com'],
             [
                 'name' => 'Admin Manager',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($defaultPin),
                 'role' => 'admin',
                 'hotel_id' => $hotel->id,
             ]
@@ -36,7 +38,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'staff@hotel.com'],
             [
                 'name' => 'Report Officer',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($defaultPin),
                 'role' => 'user',
                 'hotel_id' => $hotel->id,
             ]

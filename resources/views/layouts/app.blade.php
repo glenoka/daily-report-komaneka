@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-slate-50">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-app-bg">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,161 +14,166 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="h-full font-sans antialiased text-slate-800 bg-[#F7F8FA]">
-    <div class="min-h-full flex flex-col md:flex-row" x-data="{ mobileMenuOpen: false }">
-        <!-- Mobile Header Bar -->
-        <div class="md:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between border-b border-slate-800 flex-shrink-0">
-            <div class="flex items-center space-x-2.5">
-                <div class="h-8 w-8 rounded-lg bg-teal-600 flex items-center justify-center text-white font-bold text-xs shadow-sm">
-                    DR
-                </div>
-                <div>
-                    <h1 class="text-sm font-semibold tracking-wide">Daily Report</h1>
-                    <p class="text-[11px] text-slate-400 truncate max-w-[180px]">
-                        {{ auth()->user()->hotel?->name ?? 'Hospitality Portal' }}
-                    </p>
-                </div>
-            </div>
-            <button @click="mobileMenuOpen = !mobileMenuOpen" type="button" class="text-slate-400 hover:text-white focus:outline-none p-1.5 rounded-md hover:bg-slate-800" aria-label="Toggle Navigation">
-                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                    <path x-show="mobileMenuOpen" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
-
-        <!-- Mobile Off-Canvas Backdrop -->
-        <div x-show="mobileMenuOpen"
-             x-cloak
-             @click="mobileMenuOpen = false"
-             class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs md:hidden"
-             x-transition:enter="transition-opacity ease-linear duration-200"
-             x-transition:enter-start="opacity-0"
-             x-transition:enter-end="opacity-100"
-             x-transition:leave="transition-opacity ease-linear duration-200"
-             x-transition:leave-start="opacity-100"
-             x-transition:leave-end="opacity-0">
-        </div>
-
-        <!-- Sidebar Navigation (Desktop + Mobile Slideover) -->
-        <aside :class="mobileMenuOpen ? 'fixed inset-y-0 left-0 z-50 flex' : 'hidden md:flex'"
-               class="w-64 bg-slate-900 flex-shrink-0 flex-col border-r border-slate-800">
-            <!-- App Branding (Desktop) -->
-            <div class="h-16 hidden md:flex items-center px-6 bg-slate-950/60 border-b border-slate-800/80">
-                <div class="flex items-center space-x-3">
-                    <div class="h-9 w-9 rounded-lg bg-teal-600 flex items-center justify-center text-white font-bold shadow-sm">
-                        DR
+<body class="h-full font-sans antialiased text-ink bg-app-bg">
+    <div class="min-h-full flex flex-col" x-data="{ mobileMenuOpen: false }">
+        <!-- App Header -->
+        <header class="bg-surface border-b border-line">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="h-14 flex items-center justify-between gap-3">
+                    <!-- Brand -->
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="h-8 w-8 rounded-lg bg-accent-soft text-accent-hover flex items-center justify-center text-xs font-semibold">
+                            DR
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold leading-tight text-ink">Daily Report</p>
+                            <p class="hidden sm:block text-micro text-ink-muted truncate max-w-48">
+                                {{ auth()->user()->hotel?->name ?? 'Hospitality Portal' }}
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h1 class="text-sm font-semibold text-white tracking-wide">Daily Report</h1>
-                        <p class="text-xs text-slate-400 truncate max-w-[150px]">
-                            {{ auth()->user()->hotel?->name ?? 'Hospitality Portal' }}
-                        </p>
+
+                    <!-- Desktop Navigation -->
+                    <nav class="hidden md:flex items-center gap-1" aria-label="Primary navigation">
+                        <a href="{{ route('dashboard') }}"
+                           class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors {{ request()->routeIs('dashboard') ? 'bg-accent-soft text-ink' : 'text-ink-soft hover:bg-surface-warm hover:text-ink' }}"
+                           @if(request()->routeIs('dashboard')) aria-current="page" @endif>
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5M5.25 9.75V20a1 1 0 0 0 1 1h3.5v-5.25a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1V21h3.5a1 1 0 0 0 1-1V9.75" />
+                            </svg>
+                            Dashboard
+                        </a>
+
+                        <a href="{{ route('reports.index') }}"
+                           class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors {{ request()->routeIs('reports.*') ? 'bg-accent-soft text-ink' : 'text-ink-soft hover:bg-surface-warm hover:text-ink' }}"
+                           @if(request()->routeIs('reports.*')) aria-current="page" @endif>
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2.25 5H6.75A1.75 1.75 0 0 1 5 19.25V4.75C5 3.784 5.784 3 6.75 3h7.5L19 7.75v11.5c0 .966-.784 1.75-1.75 1.75Zm2.25-13h-4.5V3" />
+                            </svg>
+                            Daily Reports
+                        </a>
+
+                        @if(auth()->user()->isAdmin())
+                            <span class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ink-muted opacity-80" aria-disabled="true">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 20.25h15M6 20.25V5.25A1.5 1.5 0 0 1 7.5 3.75h9A1.5 1.5 0 0 1 18 5.25v15M9 8.25h1.5m-1.5 3.75h1.5m3-3.75h1.5m-1.5 3.75h1.5m-5.25 8.25v-3a1.5 1.5 0 0 1 3 0v3" />
+                                </svg>
+                                Hotels &amp; Settings
+                            </span>
+                            <span class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ink-muted opacity-80" aria-disabled="true">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5a3.75 3.75 0 1 1 0 7.5 3.75 3.75 0 0 1 0-7.5ZM4.5 20.25v-.75a6 6 0 0 1 12 0v.75H4.5Zm13.5-8.25a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm1.5 8.25v-.75a5.25 5.25 0 0 0-3-4.74" />
+                                </svg>
+                                Users &amp; Roles
+                            </span>
+                        @endif
+                    </nav>
+
+                    <!-- Desktop Utilities -->
+                    <div class="hidden md:flex items-center gap-3">
+                        <span class="text-xs text-ink-muted">{{ now()->format('l, d F Y') }}</span>
+                        <div class="h-6 w-px bg-line-strong" aria-hidden="true"></div>
+                        <div class="flex items-center gap-2">
+                            <div class="h-8 w-8 rounded-full bg-surface-warm border border-line flex items-center justify-center text-xs font-semibold text-ink">
+                                {{ substr(auth()->user()->name, 0, 1) }}
+                            </div>
+                            <div class="hidden lg:block leading-tight">
+                                <p class="text-xs font-medium text-ink">{{ auth()->user()->name }}</p>
+                                <p class="text-micro text-ink-muted">{{ ucfirst(auth()->user()->role) }}</p>
+                            </div>
+                        </div>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit"
+                                    class="rounded-lg p-2 text-ink-soft transition-colors hover:bg-surface-warm hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent/30"
+                                    aria-label="Log out"
+                                    title="Log out">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 8.25V6a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 3.75 6v12A1.5 1.5 0 0 0 5.25 19.5h9a1.5 1.5 0 0 0 1.5-1.5v-2.25M12 12h8.25m0 0-2.25-2.25M20.25 12 18 14.25" />
+                                </svg>
+                            </button>
+                        </form>
                     </div>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button @click="mobileMenuOpen = !mobileMenuOpen"
+                            type="button"
+                            class="md:hidden rounded-lg p-2 text-ink-soft transition-colors hover:bg-surface-warm hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent/30"
+                            :aria-expanded="mobileMenuOpen"
+                            aria-controls="mobile-navigation"
+                            aria-label="Toggle navigation">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <path x-show="!mobileMenuOpen" x-cloak stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+                            <path x-show="mobileMenuOpen" x-cloak stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                        </svg>
+                    </button>
                 </div>
             </div>
 
-            <!-- Mobile Navigation Header Close -->
-            <div class="h-14 flex md:hidden items-center justify-between px-4 bg-slate-950/80 border-b border-slate-800">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Navigation</span>
-                <button @click="mobileMenuOpen = false" class="text-slate-400 hover:text-white p-1">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
+            <!-- Mobile Navigation Panel -->
+            <div id="mobile-navigation"
+                 x-show="mobileMenuOpen"
+                 x-cloak
+                 class="md:hidden border-t border-line bg-surface-soft"
+                 x-transition:enter="transition-opacity duration-150"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 x-transition:leave="transition-opacity duration-150"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0">
+                <nav class="px-4 py-3 space-y-1" aria-label="Mobile navigation">
+                    <a href="{{ route('dashboard') }}"
+                       class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors {{ request()->routeIs('dashboard') ? 'bg-accent-soft text-ink' : 'text-ink-soft hover:bg-surface-warm hover:text-ink' }}">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5M5.25 9.75V20a1 1 0 0 0 1 1h3.5v-5.25a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1V21h3.5a1 1 0 0 0 1-1V9.75" />
+                        </svg>
+                        Dashboard
+                    </a>
+                    <a href="{{ route('reports.index') }}"
+                       class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors {{ request()->routeIs('reports.*') ? 'bg-accent-soft text-ink' : 'text-ink-soft hover:bg-surface-warm hover:text-ink' }}">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2.25 5H6.75A1.75 1.75 0 0 1 5 19.25V4.75C5 3.784 5.784 3 6.75 3h7.5L19 7.75v11.5c0 .966-.784 1.75-1.75 1.75Zm2.25-13h-4.5V3" />
+                        </svg>
+                        Daily Reports
+                    </a>
 
-            <!-- Navigation Links -->
-            <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-                <a href="{{ route('dashboard') }}" 
-                   class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('dashboard') ? 'bg-teal-700 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                    <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                    </svg>
-                    Dashboard
-                </a>
+                    @if(auth()->user()->isAdmin())
+                        <p class="px-3 pt-3 text-micro font-medium uppercase tracking-wider text-ink-muted">Administration</p>
+                        <span class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-ink-muted opacity-80" aria-disabled="true">Hotels &amp; Settings</span>
+                        <span class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-ink-muted opacity-80" aria-disabled="true">Users &amp; Roles</span>
+                    @endif
+                </nav>
 
-                <a href="{{ route('reports.index') }}" 
-                   class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('reports.index') ? 'bg-teal-700 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('reports.index') ? 'text-white' : 'text-slate-400 group-hover:text-white' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    Daily Reports
-                </a>
-
-                @if(auth()->user()->isAdmin())
-                <div class="pt-4 pb-1">
-                    <p class="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Administration</p>
-                </div>
-
-                <a href="#" class="flex items-center px-3 py-2 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors opacity-80 cursor-default">
-                    <svg class="w-5 h-5 mr-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                    </svg>
-                    Hotels & Settings
-                </a>
-
-                <a href="#" class="flex items-center px-3 py-2 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors opacity-80 cursor-default">
-                    <svg class="w-5 h-5 mr-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                    </svg>
-                    Users & Roles
-                </a>
-                @endif
-            </nav>
-
-            <!-- User footer profile -->
-            <div class="p-3 border-t border-slate-800 bg-slate-950/40">
-                <div class="flex items-center justify-between px-2 py-1.5">
-                    <div class="flex items-center space-x-2.5 overflow-hidden">
-                        <div class="w-8 h-8 rounded-full bg-teal-800 flex items-center justify-center text-white text-xs font-semibold">
+                <div class="border-t border-line px-4 py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="h-8 w-8 rounded-full bg-surface-warm border border-line flex items-center justify-center text-xs font-semibold text-ink">
                             {{ substr(auth()->user()->name, 0, 1) }}
                         </div>
-                        <div class="truncate">
-                            <p class="text-xs font-medium text-white truncate">{{ auth()->user()->name }}</p>
-                            <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-medium bg-teal-900/60 text-teal-300 border border-teal-700/50">
-                                {{ ucfirst(auth()->user()->role) }}
-                            </span>
+                        <div class="min-w-0">
+                            <p class="truncate text-xs font-medium text-ink">{{ auth()->user()->name }}</p>
+                            <p class="text-micro text-ink-muted">{{ ucfirst(auth()->user()->role) }}</p>
                         </div>
                     </div>
-
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" title="Logout" class="text-slate-400 hover:text-rose-400 transition-colors p-1 rounded-md hover:bg-slate-800">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        <button type="submit"
+                                class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft transition-colors hover:bg-surface-warm hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent/30">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 8.25V6a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 3.75 6v12A1.5 1.5 0 0 0 5.25 19.5h9a1.5 1.5 0 0 0 1.5-1.5v-2.25M12 12h8.25m0 0-2.25-2.25M20.25 12 18 14.25" />
                             </svg>
+                            Log out
                         </button>
                     </form>
                 </div>
             </div>
-        </aside>
+        </header>
 
-        <!-- Main Workspace -->
-        <div class="flex-1 flex flex-col overflow-hidden min-w-0">
-            <!-- Topbar -->
-            <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between flex-shrink-0">
-                <div class="flex items-center space-x-3">
-                    <span class="text-xs font-semibold tracking-wider text-slate-400 uppercase hidden sm:inline">Property:</span>
-                    <span class="text-xs sm:text-sm font-semibold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200 truncate max-w-[200px] sm:max-w-none">
-                        {{ auth()->user()->hotel?->name ?? 'Default Property' }}
-                    </span>
-                </div>
-
-                <div class="flex items-center space-x-4">
-                    <div class="text-xs text-slate-500 font-medium">
-                        {{ now()->format('l, d F Y') }}
-                    </div>
-                </div>
-            </header>
-
-            <!-- Page Body -->
-            <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-                <div class="max-w-7xl mx-auto">
-                    {{ $slot }}
-                </div>
-            </main>
-        </div>
+        <!-- Page Body -->
+        <main class="flex-1 w-full">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
+                {{ $slot }}
+            </div>
+        </main>
     </div>
 
     @livewireScripts

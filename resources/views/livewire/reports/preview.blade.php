@@ -41,15 +41,10 @@
         @endif
     </div>
 
-    <!-- Top Bar: Navigation, Completion status, Downloads, Finalization -->
+    <!-- Top Bar: Status, primary action, and download/print menu -->
     <div class="print:hidden mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
             <div class="flex items-center space-x-3 mb-1">
-                <a href="{{ route('reports.wizard', $report) }}" class="text-slate-400 hover:text-slate-600 transition-colors" title="Back to Wizard">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                    </svg>
-                </a>
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900">
                     Consolidated Document Preview
                 </h1>
@@ -70,39 +65,9 @@
                 {{ $previewData['filled_sections'] }} / {{ $previewData['total_sections'] }} Sections Filled
             </span>
 
-            <!-- Download DOCX Button -->
-            <a href="{{ route('reports.export.docx', $report) }}"
-               class="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 shadow-2xs transition-colors"
-               title="Export and download as Word (.docx)">
-                <svg class="w-4 h-4 mr-1.5 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L18.5 9H15z" />
-                </svg>
-                Download DOCX
-            </a>
-
-            <!-- Download PDF Button -->
-            <a href="{{ route('reports.export.pdf', $report) }}"
-               class="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 shadow-2xs transition-colors"
-               title="Export and download as PDF (.pdf)">
-                <svg class="w-4 h-4 mr-1.5 text-red-600" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9.5 8.5h-2v1.5h2c.55 0 1-.45 1-1s-.45-.5-1-.5zm5.5 2h-1.5v-3H15c.55 0 1 .45 1 1v1c0 .55-.45 1-1 1zm-8-6h3c1.1 0 2 .9 2 2s-.9 2-2 2h-1v2H7v-6zm5.5 0h2.5c1.1 0 2 .9 2 2v2c0 1.1-.9 2-2 2h-2.5v-6zm6 0h3v1.5h-1.5v1h1.5v1.5h-1.5V13H18.5v-6z"/>
-                </svg>
-                Download PDF
-            </a>
-
-            <!-- Print / PDF Browser Button -->
-            <button type="button"
-                    onclick="window.print()"
-                    class="inline-flex items-center px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 shadow-2xs transition-colors">
-                <svg class="w-4 h-4 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                </svg>
-                Print
-            </button>
-
             @if ($report->isDraft())
                 @can('finalize', $report)
-                    <!-- Create Report (Finalize) Button -->
+                    <!-- Primary action: publish draft -->
                     <button wire:click="finalizeReport"
                             wire:loading.attr="disabled"
                             class="inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg shadow-2xs transition-colors disabled:opacity-50">
@@ -110,24 +75,24 @@
                             <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
-                            Create Report
+                            Publish report
                         </span>
                         <span wire:loading wire:target="finalizeReport" class="inline-flex items-center">
                             <svg class="animate-spin -ml-0.5 mr-1.5 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
-                            Finalizing...
+                            Publishing...
                         </span>
                     </button>
                 @endcan
             @else
                 @can('reopen', $report)
-                    <!-- Revise Report (Reopen draft) -->
+                    <!-- Primary action slot: reopen completed report for revision -->
                     <button wire:click="reopenReport"
                             wire:confirm="Reopening will set the report back to Draft so it can be edited. Continue?"
-                            class="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg shadow-2xs transition-colors">
-                        <svg class="w-4 h-4 mr-1.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            class="inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg shadow-2xs transition-colors">
+                        <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                         </svg>
                         Revise Report
@@ -135,13 +100,52 @@
                 @endcan
             @endif
 
-            <a href="{{ route('reports.wizard', $report) }}"
-               class="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
-                <svg class="w-4 h-4 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            <!-- Download / print menu -->
+            <button id="report-actions-trigger"
+                    data-report-actions-trigger
+                    type="button"
+                    class="report-actions-trigger inline-flex items-center justify-center w-9 h-9 text-slate-600 bg-white border border-slate-300 rounded-lg shadow-2xs transition-colors hover:bg-slate-50"
+                    aria-label="Download or print report"
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    commandfor="report-actions-menu"
+                    command="toggle-popover">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M10 6a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 5.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 5.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3z" />
                 </svg>
-                Back to Editing
-            </a>
+            </button>
+            <div id="report-actions-menu"
+                 data-report-actions-menu
+                 popover="auto"
+                 class="report-actions-menu">
+                <div focusgroup="menu nomemory"
+                     aria-labelledby="report-actions-trigger"
+                     data-report-actions-items
+                     class="report-actions-menu__items">
+                    <a href="{{ route('reports.export.docx', $report) }}"
+                       class="report-actions-menu__item"
+                       title="Export and download as Word (.docx)">
+                        <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L18.5 9H15z" />
+                        </svg>
+                        Download Word
+                    </a>
+                    <a href="{{ route('reports.export.pdf', $report) }}"
+                       class="report-actions-menu__item"
+                       title="Export and download as PDF (.pdf)">
+                        <svg class="w-4 h-4 text-red-600" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9.5 8.5h-2v1.5h2c.55 0 1-.45 1-1s-.45-.5-1-.5zm5.5 2h-1.5v-3H15c.55 0 1 .45 1 1v1c0 .55-.45 1-1 1zm-8-6h3c1.1 0 2 .9 2 2s-.9 2-2 2h-1v2H7v-6zm5.5 0h2.5c1.1 0 2 .9 2 2v2c0 1.1-.9 2-2 2h-2.5v-6zm6 0h3v1.5h-1.5v1h1.5v1.5h-1.5V13H18.5v-6z"/>
+                        </svg>
+                        Download PDF
+                    </a>
+                    <button type="button" onclick="window.print()" class="report-actions-menu__item">
+                        <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                        </svg>
+                        Print
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
