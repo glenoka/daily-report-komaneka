@@ -56,6 +56,17 @@
                         </a>
                     @endif
 
+                    @if(auth()->user()->canAccessMenu('guest_follow_up'))
+                        <a href="{{ route('guest-follow-up.index') }}"
+                           class="nav-link"
+                           @if(request()->routeIs('guest-follow-up.*')) aria-current="page" @endif>
+                            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+                            </svg>
+                            <span>Guest Follow Up</span>
+                        </a>
+                    @endif
+
                     @if(auth()->user()->isAdmin())
                         <a href="{{ route('hotels.index') }}"
                            class="nav-link"
@@ -144,6 +155,17 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2.25 5H6.75A1.75 1.75 0 0 1 5 19.25V4.75C5 3.784 5.784 3 6.75 3h7.5L19 7.75v11.5c0 .966-.784 1.75-1.75 1.75Zm2.25-13h-4.5V3" />
                             </svg>
                             <span>Daily Reports</span>
+                        </a>
+                    @endif
+
+                    @if(auth()->user()->canAccessMenu('guest_follow_up'))
+                        <a href="{{ route('guest-follow-up.index') }}"
+                           class="nav-link w-full min-h-[44px]"
+                           @if(request()->routeIs('guest-follow-up.*')) aria-current="page" @endif>
+                            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+                            </svg>
+                            <span>Guest Follow Up</span>
                         </a>
                     @endif
 

@@ -3,6 +3,7 @@
 use App\Actions\CreateDailyReport;
 use App\Livewire\Auth\Login;
 use App\Livewire\Dashboard;
+use App\Livewire\GuestFollowUps\Index as GuestFollowUpsIndex;
 use App\Livewire\Hotels\Index as HotelsIndex;
 use App\Livewire\Reports\Index;
 use App\Livewire\Reports\Preview;
@@ -40,6 +41,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports/{report}/preview', Preview::class)->name('reports.preview');
     Route::get('/reports/{report}/export/docx', [\App\Http\Controllers\ReportExportController::class, 'docx'])->name('reports.export.docx');
     Route::get('/reports/{report}/export/pdf', [\App\Http\Controllers\ReportExportController::class, 'pdf'])->name('reports.export.pdf');
+
+    Route::get('/guest-follow-up', GuestFollowUpsIndex::class)->name('guest-follow-up.index');
 
     Route::get('/hotels', HotelsIndex::class)->name('hotels.index');
     Route::get('/users', UsersIndex::class)->name('users.index');

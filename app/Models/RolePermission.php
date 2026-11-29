@@ -35,6 +35,10 @@ class RolePermission extends Model
                 'label' => 'Daily Reports',
                 'description' => 'View report history, preview, export PDF/DOCX, and WhatsApp copy.',
             ],
+            'guest_follow_up' => [
+                'label' => 'Guest Follow Up',
+                'description' => 'Manage daily room follow-up notes, special notes, and revision history.',
+            ],
             'create_report' => [
                 'label' => 'Create Report',
                 'description' => 'Create and fill in new daily reports.',
@@ -57,6 +61,7 @@ class RolePermission extends Model
             return [
                 'dashboard' => true,
                 'reports' => true,
+                'guest_follow_up' => true,
                 'create_report' => true,
                 'users' => true,
             ];
@@ -65,6 +70,7 @@ class RolePermission extends Model
         return [
             'dashboard' => true,
             'reports' => true,
+            'guest_follow_up' => true,
             'create_report' => true,
             'users' => false,
         ];
