@@ -70,7 +70,7 @@ class ReportTemplateSeeder extends Seeder
                         ],
                         [
                             'key' => 'fb_production',
-                            'title' => 'Food & Beverage — Production',
+                            'title' => 'F&B — Production',
                             'field_type' => 'list',
                             'department_code' => 'FBP',
                             'required' => false,
@@ -78,7 +78,7 @@ class ReportTemplateSeeder extends Seeder
                         ],
                         [
                             'key' => 'fb_service',
-                            'title' => 'Food & Beverage — Service',
+                            'title' => 'F&B — Service',
                             'field_type' => 'list',
                             'department_code' => 'FBS',
                             'required' => false,

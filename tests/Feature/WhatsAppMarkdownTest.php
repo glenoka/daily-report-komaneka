@@ -66,10 +66,10 @@ class WhatsAppMarkdownTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('WhatsApp Report / Markdown Preview');
-        $response->assertSee('Copy WhatsApp Report');
+        $response->assertSee('Copy WhatsApp report');
         $response->assertSee('*DAILY REPORT — 24 NOVEMBER 2026*', false);
         $response->assertSee('- Occupancy: 85.00%', false);
-        $response->assertDontSee('Dear Bapak and Ibu', false);
+        $response->assertSee('Dear Bapak and Ibu', false);
     }
 
     public function test_reports_table_index_has_whatsapp_button_and_opens_modal(): void
@@ -87,7 +87,7 @@ class WhatsAppMarkdownTest extends TestCase
             ->assertSet('selectedReportId', $this->report1->id)
             ->assertSee('*DAILY REPORT — 24 NOVEMBER 2026*', false)
             ->assertSee('- Occupancy: 85.00%', false)
-            ->assertSee('Copy Report');
+            ->assertSee('Copy report');
 
         // Call closeWhatsAppModal
         $component->call('closeWhatsAppModal')

@@ -18,7 +18,7 @@ class WhatsAppReportFormatterService
      * - WhatsApp single asterisk (*text*) for bold headings/labels
      * - Hyphen bullets (- item) for list items
      * - Preserves official section and department ordering
-     * - Excludes letterhead, greeting, intro, and sign-off footer
+     * - Includes greeting and intro; excludes letterhead and sign-off footer
      * - Formats line breaks and empty sections cleanly
      *
      * @param DailyReport $report
@@ -29,7 +29,14 @@ class WhatsAppReportFormatterService
         $previewData = $this->previewService->buildPreviewData($report);
         $dateFormatted = Carbon::parse($report->report_date)->format('d F Y');
 
+        $greeting  = $previewData['greeting'];  // "Dear Bapak and Ibu,"
+        $intro     = $previewData['intro'];      // "We are pleased to share daily report from … as below:"
+
         $lines = [];
+        $lines[] = $greeting;
+        $lines[] = "";
+        $lines[] = $intro;
+        $lines[] = "";
         $lines[] = "*DAILY REPORT — " . strtoupper($dateFormatted) . "*";
 
         foreach ($previewData['tabs'] as $tab) {

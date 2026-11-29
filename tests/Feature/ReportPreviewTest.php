@@ -75,10 +75,10 @@ class ReportPreviewTest extends TestCase
         $this->actingAs($this->user);
 
         Livewire::test(Preview::class, ['report' => $this->report])
-            ->assertDontSee('Dear Bapak and Ibu,')
-            ->assertDontSee('We are pleased to share daily report')
+            ->assertSee('Dear Bapak and Ibu,')
+            ->assertSee('We are pleased to share daily report')
             ->assertSee('WhatsApp Report / Markdown Preview')
-            ->assertSee('Copy WhatsApp Report')
+            ->assertSee('Copy WhatsApp report')
             ->assertSee('*DAILY REPORT — 24 NOVEMBER 2026*', false);
     }
 

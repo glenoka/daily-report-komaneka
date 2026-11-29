@@ -67,9 +67,9 @@ class WhatsAppReportFormatterServiceTest extends TestCase
         // Asserts WhatsApp title
         $this->assertStringContainsString('*DAILY REPORT — 24 NOVEMBER 2026*', $markdown);
 
-        // Asserts excluded header/footer
-        $this->assertStringNotContainsString('Dear Bapak and Ibu', $markdown);
-        $this->assertStringNotContainsString('We are pleased to share', $markdown);
+        // Asserts greeting and intro always present
+        $this->assertStringContainsString('Dear Bapak and Ibu,', $markdown);
+        $this->assertStringContainsString('We are pleased to share', $markdown);
         $this->assertStringNotContainsString('Prepared by', $markdown);
 
         // Asserts section formatting and ordering
