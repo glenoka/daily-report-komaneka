@@ -33,10 +33,10 @@
                 </a>
 
                 <!-- Desktop Navigation -->
-                <nav class="hidden md:flex items-center gap-1" aria-label="Primary navigation">
+                <nav class="hidden md:flex items-center gap-1 min-w-0 overflow-x-auto" aria-label="Primary navigation">
                     @if(auth()->user()->canAccessMenu('dashboard'))
                         <a href="{{ route('dashboard') }}"
-                           class="nav-link"
+                           class="nav-link whitespace-nowrap shrink-0"
                            @if(request()->routeIs('dashboard')) aria-current="page" @endif>
                             <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5M5.25 9.75V20a1 1 0 0 0 1 1h3.5v-5.25a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1V21h3.5a1 1 0 0 0 1-1V9.75" />
@@ -47,7 +47,7 @@
 
                     @if(auth()->user()->canAccessMenu('reports'))
                         <a href="{{ route('reports.index') }}"
-                           class="nav-link"
+                           class="nav-link whitespace-nowrap shrink-0"
                            @if(request()->routeIs('reports.*')) aria-current="page" @endif>
                             <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2.25 5H6.75A1.75 1.75 0 0 1 5 19.25V4.75C5 3.784 5.784 3 6.75 3h7.5L19 7.75v11.5c0 .966-.784 1.75-1.75 1.75Zm2.25-13h-4.5V3" />
@@ -58,7 +58,7 @@
 
                     @if(auth()->user()->canAccessMenu('guest_follow_up'))
                         <a href="{{ route('guest-follow-up.index') }}"
-                           class="nav-link"
+                           class="nav-link whitespace-nowrap shrink-0"
                            @if(request()->routeIs('guest-follow-up.*')) aria-current="page" @endif>
                             <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
@@ -69,7 +69,7 @@
 
                     @if(auth()->user()->isAdmin())
                         <a href="{{ route('hotels.index') }}"
-                           class="nav-link"
+                           class="nav-link whitespace-nowrap shrink-0"
                            @if(request()->routeIs('hotels.*')) aria-current="page" @endif>
                             <span>Hotels &amp; Settings</span>
                         </a>
@@ -77,37 +77,64 @@
 
                     @if(auth()->user()->canAccessMenu('users'))
                         <a href="{{ route('users.index') }}"
-                           class="nav-link"
+                           class="nav-link whitespace-nowrap shrink-0"
                            @if(request()->routeIs('users.*')) aria-current="page" @endif>
                             <span>Users &amp; Roles</span>
                         </a>
                     @endif
                 </nav>
 
-                <!-- Desktop Utilities -->
-                <div class="hidden md:flex items-center gap-3 shrink-0">
-                    <span class="hidden xl:inline text-xs text-ink-muted whitespace-nowrap">{{ now()->format('l, d F Y') }}</span>
-                    <div class="hidden xl:block h-5 w-px bg-line" aria-hidden="true"></div>
-                    <div class="flex items-center gap-2">
-                        <div class="h-8 w-8 rounded-full bg-surface-muted border border-line flex items-center justify-center text-xs font-semibold text-ink">
-                            {{ substr(auth()->user()->name, 0, 1) }}
+                <!-- Desktop User Dropdown -->
+                <div class="hidden md:flex items-center shrink-0 relative" x-data="{ userMenuOpen: false }">
+                    <button type="button"
+                            @click="userMenuOpen = !userMenuOpen"
+                            :aria-expanded="userMenuOpen"
+                            aria-haspopup="true"
+                            class="inline-flex items-center gap-2 rounded-full border border-line bg-surface pl-1 pr-2.5 py-1 text-left transition-colors hover:bg-surface-muted cursor-pointer">
+                        <div class="h-7 w-7 rounded-full bg-surface-muted border border-line flex items-center justify-center text-xs font-semibold text-ink shrink-0">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         </div>
-                        <div class="hidden lg:block leading-tight">
-                            <p class="text-xs font-semibold text-ink whitespace-nowrap">{{ auth()->user()->name }}</p>
-                            <p class="text-[11px] text-ink-muted whitespace-nowrap">{{ auth()->user()->isAdmin() ? 'Admin' : 'Staff' }}</p>
+                        <span class="hidden lg:inline text-xs font-semibold text-ink max-w-28 truncate">
+                            {{ auth()->user()->name }}
+                        </span>
+                        <svg class="h-3.5 w-3.5 text-ink-muted shrink-0 transition-transform duration-150"
+                             :class="userMenuOpen ? 'rotate-180' : ''"
+                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                        </svg>
+                    </button>
+
+                    <!-- Dropdown Panel -->
+                    <div x-show="userMenuOpen"
+                         x-cloak
+                         @click.outside="userMenuOpen = false"
+                         @keydown.escape.window="userMenuOpen = false"
+                         x-transition:enter="transition ease-out duration-150"
+                         x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
+                         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                         x-transition:leave="transition ease-in duration-100"
+                         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                         x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
+                         class="absolute right-0 top-full mt-2 w-56 rounded-2xl border border-line bg-surface shadow-lg overflow-hidden z-50">
+                        <div class="px-4 py-3 border-b border-line bg-surface-muted/50">
+                            <p class="text-xs font-semibold text-ink truncate">{{ auth()->user()->name }}</p>
+                            <p class="text-[11px] text-ink-muted mt-0.5">{{ auth()->user()->isAdmin() ? 'Admin' : 'Staff' }}</p>
+                            <p class="text-[11px] text-ink-light mt-1">{{ now()->format('l, d F Y') }}</p>
+                        </div>
+
+                        <div class="p-1.5">
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit"
+                                        class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer text-left">
+                                    <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 8.25V6a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 3.75 6v12A1.5 1.5 0 0 0 5.25 19.5h9a1.5 1.5 0 0 0 1.5-1.5v-2.25M12 12h8.25m0 0-2.25-2.25M20.25 12 18 14.25" />
+                                    </svg>
+                                    <span>Log out</span>
+                                </button>
+                            </form>
                         </div>
                     </div>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit"
-                                class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
-                                aria-label="Log out"
-                                title="Log out">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 8.25V6a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 3.75 6v12A1.5 1.5 0 0 0 5.25 19.5h9a1.5 1.5 0 0 0 1.5-1.5v-2.25M12 12h8.25m0 0-2.25-2.25M20.25 12 18 14.25" />
-                            </svg>
-                        </button>
-                    </form>
                 </div>
 
                 <!-- Mobile Menu Toggle -->

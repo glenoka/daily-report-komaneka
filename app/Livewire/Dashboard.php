@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Actions\CreateDailyReport;
 use App\Models\DailyReport;
+use App\Models\GuestFollowUpEntry;
 use App\Models\Hotel;
 use Carbon\Carbon;
 use Livewire\Attributes\Layout;
@@ -62,8 +63,25 @@ class Dashboard extends Component
 
         $recentReports = $reportsQuery->take(5)->get();
 
+        $todayIssues = GuestFollowUpEntry::query()
+            ->whereHas('guestFollowUp', function ($q) use ($hotelId) {
+                $q->whereDate('follow_up_date', Carbon::today());
+                if ($hotelId) {
+                    $q->where('hotel_id', $hotelId);
+                }
+            })
+            ->where(function ($q) {
+                $q->where('flag_danger', true)
+                    ->orWhere('flag_warning', true);
+            })
+            ->orderByDesc('flag_danger')
+            ->orderByDesc('flag_warning')
+            ->orderBy('sort_order')
+            ->get();
+
         return view('livewire.dashboard', [
             'recentReports' => $recentReports,
+            'todayIssues'   => $todayIssues,
         ]);
     }
 }

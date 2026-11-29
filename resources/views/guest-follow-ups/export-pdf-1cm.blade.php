@@ -11,8 +11,8 @@
 
         body {
             font-family: 'Helvetica', 'Arial', sans-serif;
-            font-size: 6pt;
-            line-height: 1.08;
+            font-size: 7pt;
+            line-height: 1.15;
             color: #1a1a1a;
             margin: 0;
             padding: 0;
@@ -22,7 +22,7 @@
         .header {
             border-bottom: 0.8pt solid #1a1a1a;
             padding-bottom: 2pt;
-            margin-bottom: 2.5pt;
+            margin-bottom: 3pt;
         }
         .header-table {
             width: 100%;
@@ -34,33 +34,33 @@
             vertical-align: bottom;
         }
         .hotel-name {
-            font-size: 8.5pt;
+            font-size: 9.5pt;
             font-weight: bold;
             letter-spacing: 0.2pt;
         }
         .doc-title {
-            font-size: 6.2pt;
+            font-size: 7.2pt;
             font-weight: bold;
             margin-top: 0.5pt;
         }
         .header-right {
             text-align: right;
-            font-size: 5.5pt;
+            font-size: 6.5pt;
             color: #666;
             white-space: nowrap;
         }
 
         /* ── Stats ── */
         .stats-row {
-            margin-bottom: 2.5pt;
-            font-size: 5.5pt;
+            margin-bottom: 3pt;
+            font-size: 6.5pt;
         }
         .stat-pill {
             display: inline-block;
             background: #f0f0f0;
             border: 0.4pt solid #ccc;
             border-radius: 6pt;
-            padding: 0.5pt 4pt;
+            padding: 0.8pt 4.5pt;
             margin-right: 2.5pt;
         }
         .stat-warn { background: #fef3c7; border-color: #f59e0b; color: #d97706; }
@@ -71,15 +71,15 @@
             width: 100%;
             border-collapse: collapse;
             table-layout: auto;
-            margin-bottom: 3pt;
+            margin-bottom: 3.5pt;
         }
         table.data-table thead tr {
             background: #1a1a1a;
             color: #ffffff;
         }
         table.data-table thead th {
-            padding: 1.5pt 3pt;
-            font-size: 5.8pt;
+            padding: 2pt 4pt;
+            font-size: 6.8pt;
             font-weight: bold;
             text-align: left;
         }
@@ -91,10 +91,10 @@
             background: #f8f8f8;
         }
         table.data-table tbody td {
-            padding: 0.6pt 3pt;
+            padding: 1pt 4pt;
             vertical-align: top;
-            font-size: 5.8pt;
-            line-height: 1.08;
+            font-size: 6.8pt;
+            line-height: 1.12;
             word-wrap: break-word;
             overflow-wrap: break-word;
         }
@@ -106,19 +106,19 @@
         }
         td.room-no {
             font-weight: bold;
-            font-size: 6.2pt;
+            font-size: 7.2pt;
         }
         .room-warn { color: #d97706; }
         .room-dang { color: #dc2626; }
 
         .flag-warn-icon {
-            font-size: 6.5pt;
+            font-size: 7.5pt;
             font-weight: bold;
             color: #d97706;
             margin-left: 1.5pt;
         }
         .flag-dang-icon {
-            font-size: 6.5pt;
+            font-size: 7.5pt;
             font-weight: bold;
             color: #dc2626;
             margin-left: 1.5pt;
@@ -134,19 +134,19 @@
             page-break-inside: avoid;
         }
         .section-title {
-            font-size: 6pt;
+            font-size: 7pt;
             font-weight: bold;
             border-bottom: 0.6pt solid #1a1a1a;
             padding-bottom: 1pt;
-            margin-bottom: 1.5pt;
+            margin-bottom: 2pt;
             letter-spacing: 0.2pt;
             text-transform: uppercase;
         }
         .sn-item {
-            padding: 0.6pt 0;
+            padding: 1pt 0;
             border-bottom: 0.35pt solid #e8e8e8;
-            font-size: 5.8pt;
-            line-height: 1.08;
+            font-size: 6.8pt;
+            line-height: 1.12;
             word-wrap: break-word;
             overflow-wrap: break-word;
         }

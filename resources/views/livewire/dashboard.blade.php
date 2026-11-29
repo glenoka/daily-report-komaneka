@@ -81,6 +81,70 @@
         </div>
     </section>
 
+    <!-- Today's Room Issues -->
+    <section class="card-surface overflow-hidden" aria-labelledby="today-issues-heading">
+        <div class="flex flex-col gap-3 border-b border-line p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-3">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h2 id="today-issues-heading" class="text-lg font-bold text-ink">Issue</h2>
+                        <span class="badge text-xs font-semibold px-2.5 py-0.5 rounded-full"
+                              style="{{ $todayIssues->isNotEmpty() ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;' : 'background:#f1f5f9;color:#64748b;' }}">
+                            {{ $todayIssues->count() }} {{ $todayIssues->count() === 1 ? 'Issue' : 'Issue' }}
+                        </span>
+                    </div>
+                    <p class="mt-0.5 text-xs text-ink-muted">Guest Follow Up issues for today ({{ now()->format('d M Y') }})</p>
+                </div>
+            </div>
+            @if(auth()->user()->canAccessMenu('guest_follow_up'))
+                <a href="{{ route('guest-follow-up.index') }}"
+                   class="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-accent transition-opacity hover:opacity-80 sm:self-auto">
+                    <span>View Guest Follow Up</span>
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" />
+                    </svg>
+                </a>
+            @endif
+        </div>
+
+        @if($todayIssues->isNotEmpty())
+            <div class="divide-y divide-line">
+                @foreach($todayIssues as $issue)
+                    @php
+                        $isUrgent = (bool) $issue->flag_danger;
+                    @endphp
+                    <div class="flex items-center gap-3 px-5 py-3 hover:bg-surface-muted/40 transition-colors">
+                        <span class="inline-flex items-center justify-center h-7 min-w-[3.25rem] px-2 rounded-lg text-xs font-bold shrink-0"
+                              style="{{ $isUrgent
+                                  ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;'
+                                  : 'background:#fef3c7;color:#b45309;border:1px solid #fcd34d;' }}">
+                            {{ $issue->room_number }}
+                        </span>
+
+                        <p class="flex-1 min-w-0 truncate text-sm text-ink">
+                            @if(trim((string) $issue->note) !== '')
+                                {{ $issue->note }}
+                            @else
+                                <span class="italic text-ink-light">No note recorded</span>
+                            @endif
+                        </p>
+
+                        <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide"
+                              style="{{ $isUrgent
+                                  ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;'
+                                  : 'background:#fef3c7;color:#b45309;border:1px solid #fcd34d;' }}">
+                            {{ $isUrgent ? 'Urgent' : 'Warning' }}
+                        </span>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <div class="px-5 py-8 text-center text-sm text-ink-muted">
+                No issues flagged for today.
+            </div>
+        @endif
+    </section>
+
     <!-- Recent Reports -->
     <section class="card-surface overflow-hidden" aria-labelledby="recent-reports-heading">
         <div class="flex flex-col gap-3 border-b border-line p-5 sm:flex-row sm:items-center sm:justify-between">

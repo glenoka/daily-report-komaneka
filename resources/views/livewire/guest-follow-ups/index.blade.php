@@ -251,7 +251,7 @@
     <!-- Page Header -->
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-line">
         <div>
-            <span class="eyebrow-pill">Housekeeping</span>
+            <span class="eyebrow-pill">Guest Relations</span>
             <h1 class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-ink">Guest Follow Up</h1>
             <p class="mt-1.5 text-sm text-ink-muted">
                 Catatan tamu per kamar. Setiap perubahan tersimpan otomatis.
