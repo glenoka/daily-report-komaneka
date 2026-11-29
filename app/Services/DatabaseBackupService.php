@@ -6,6 +6,7 @@ use App\Models\Hotel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
+use Symfony\Component\Process\Process;
 
 class DatabaseBackupService
 {
@@ -23,11 +24,12 @@ class DatabaseBackupService
         File::ensureDirectoryExists($dir);
 
         $connection = config('database.default');
-        $driver = config("database.connections.{$connection}.driver");
+        $config = config("database.connections.{$connection}", []);
+        $driver = $config['driver'] ?? '';
         $timestamp = now()->format('Y-m-d_H-i-s');
 
         if ($driver === 'sqlite') {
-            $dbPath = config("database.connections.{$connection}.database");
+            $dbPath = $config['database'] ?? null;
             if ($dbPath === ':memory:' || !is_string($dbPath) || !File::exists($dbPath)) {
                 throw new RuntimeException('SQLite database file not found for backup.');
             }
@@ -35,7 +37,6 @@ class DatabaseBackupService
             $filename = "backup_{$timestamp}.sqlite";
             $targetPath = $dir . DIRECTORY_SEPARATOR . $filename;
 
-            // Use SQLite VACUUM INTO for a consistent snapshot; fallback to copy if unsupported.
             try {
                 $escaped = str_replace("'", "''", $targetPath);
                 DB::connection($connection)->statement("VACUUM INTO '{$escaped}'");
@@ -44,8 +45,12 @@ class DatabaseBackupService
                     throw new RuntimeException('Failed to copy SQLite database file.');
                 }
             }
+        } elseif (in_array($driver, ['mysql', 'mariadb'], true)) {
+            $filename = "backup_{$timestamp}.sql";
+            $targetPath = $dir . DIRECTORY_SEPARATOR . $filename;
+            $this->dumpMysql($config, $targetPath);
         } else {
-            throw new RuntimeException("Automated backup currently supports SQLite connections (detected: {$driver}).");
+            throw new RuntimeException("Automated backup does not support database driver: {$driver}.");
         }
 
         if ($hotel) {
@@ -58,6 +63,72 @@ class DatabaseBackupService
         }
 
         return $filename;
+    }
+
+    /**
+     * Dump a MySQL/MariaDB database using mysqldump.
+     *
+     * @param array<string, mixed> $config
+     */
+    protected function dumpMysql(array $config, string $targetPath): void
+    {
+        $binary = $this->resolveMysqlDumpBinary();
+
+        $host = (string) ($config['host'] ?? '127.0.0.1');
+        $port = (string) ($config['port'] ?? '3306');
+        $database = (string) ($config['database'] ?? '');
+        $username = (string) ($config['username'] ?? 'root');
+        $password = (string) ($config['password'] ?? '');
+
+        if ($database === '') {
+            throw new RuntimeException('MySQL database name is not configured.');
+        }
+
+        $command = [
+            $binary,
+            '--host=' . $host,
+            '--port=' . $port,
+            '--user=' . $username,
+            '--single-transaction',
+            '--routines',
+            '--triggers',
+            '--result-file=' . $targetPath,
+            $database,
+        ];
+
+        $env = $password !== '' ? ['MYSQL_PWD' => $password] : [];
+        $process = new Process($command, null, $env, null, 120);
+        $process->run();
+
+        if (!$process->isSuccessful() || !File::exists($targetPath) || File::size($targetPath) === 0) {
+            throw new RuntimeException('mysqldump failed: ' . trim($process->getErrorOutput() ?: $process->getOutput()));
+        }
+    }
+
+    protected function resolveMysqlDumpBinary(): string
+    {
+        $candidates = array_merge(
+            ['mysqldump'],
+            glob('C:\\laragon\\bin\\mysql\\*\\bin\\mysqldump.exe') ?: [],
+            ['C:\\xampp\\mysql\\bin\\mysqldump.exe']
+        );
+
+        foreach ($candidates as $candidate) {
+            if ($candidate === 'mysqldump') {
+                $probe = new Process(PHP_OS_FAMILY === 'Windows' ? ['where.exe', 'mysqldump'] : ['which', 'mysqldump']);
+                $probe->run();
+                if ($probe->isSuccessful()) {
+                    return 'mysqldump';
+                }
+                continue;
+            }
+
+            if (File::exists($candidate)) {
+                return $candidate;
+            }
+        }
+
+        throw new RuntimeException('mysqldump binary not found. Ensure MySQL client tools are installed.');
     }
 
     /**

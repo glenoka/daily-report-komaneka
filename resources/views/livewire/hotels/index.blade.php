@@ -341,7 +341,7 @@
                         <div class="flex items-center justify-between gap-3">
                             <div>
                                 <h4 class="text-sm font-bold text-ink">Auto Backup Database</h4>
-                                <p class="text-xs text-ink-muted">Automatically snapshot the SQLite database on schedule.</p>
+                                <p class="text-xs text-ink-muted">Automatically snapshot the database on schedule.</p>
                             </div>
                             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                                 <input type="checkbox"
