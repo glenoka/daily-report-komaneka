@@ -19,103 +19,103 @@
 @input.window="isDirty = true"
 class="max-w-5xl mx-auto pb-12">
     <!-- Top Header: Hotel, Date, Status, Back -->
-    <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-200">
+    <div class="mb-6 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 pb-6 border-b border-line">
         <div>
-            <div class="flex items-center space-x-3 mb-1">
-                <a href="{{ route('dashboard') }}" class="text-slate-400 hover:text-slate-600 transition-colors" title="Back to Dashboard">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('dashboard') }}" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors" title="Back to Dashboard" aria-label="Back to Dashboard">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
                 </a>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900">
-                    Daily Report Wizard
-                </h1>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $report->isCompleted() ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                <span class="eyebrow-pill">Daily report wizard</span>
+                <span class="badge {{ $report->isCompleted() ? 'badge--positive' : 'badge--neutral' }}">
+                    <span class="h-1.5 w-1.5 rounded-full {{ $report->isCompleted() ? 'bg-green' : 'bg-ink-light' }}" aria-hidden="true"></span>
                     {{ ucfirst($report->status) }}
                 </span>
             </div>
-            <p class="text-sm text-slate-500">
-                Property: <span class="font-semibold text-slate-700">{{ $report->hotel->name }}</span>
-                <span class="mx-2">•</span>
-                Date: <span class="font-semibold text-slate-700">{{ $report->day_name }}, {{ $report->formatted_date }}</span>
+            <h1 class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+                Daily Report Wizard
+            </h1>
+            <p class="mt-1.5 text-sm text-ink-muted">
+                Property: <span class="font-semibold text-ink">{{ $report->hotel->name }}</span>
+                <span class="mx-2" aria-hidden="true">·</span>
+                Date: <span class="font-semibold text-ink">{{ $report->day_name }}, {{ $report->formatted_date }}</span>
             </p>
         </div>
 
-        <div class="flex items-center space-x-3">
+        <div class="flex flex-wrap items-center gap-2.5">
             @if($saveStatus === 'saving')
-                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 shadow-2xs">
-                    <svg class="animate-spin -ml-0.5 mr-1.5 h-3.5 w-3.5 text-amber-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <span class="badge badge--neutral">
+                    <svg class="h-3.5 w-3.5 text-accent animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    Auto-saving...
+                    <span>Auto-saving…</span>
                 </span>
             @elseif($saveStatus === 'error')
-                <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 shadow-2xs">
-                    <svg class="w-3.5 h-3.5 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <div class="badge badge--attention">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span>Save failed</span>
-                    <button type="button" wire:click="retrySave" class="underline text-rose-800 hover:text-rose-950 font-bold ml-1">
+                    <button type="button" wire:click="retrySave" class="underline font-bold ml-1 hover:opacity-80">
                         Retry
                     </button>
                 </div>
             @elseif($lastSavedAt)
-                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <svg class="w-3.5 h-3.5 text-emerald-500 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                <span class="badge badge--positive tabular-nums">
+                    <svg class="w-3.5 h-3.5 text-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
-                    Auto-saved at {{ $lastSavedAt }}
+                    <span>Auto-saved at {{ $lastSavedAt }}</span>
                 </span>
             @endif
 
-            <a href="{{ route('reports.preview', $report) }}" class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg text-teal-700 bg-teal-50 border border-teal-200 hover:bg-teal-100 transition-colors">
-                <svg class="w-3.5 h-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            <a href="{{ route('reports.preview', $report) }}" class="btn btn--accent btn--sm">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                 </svg>
-                Review Report
+                <span>Review report</span>
             </a>
 
-            <a href="{{ route('dashboard') }}" class="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 bg-white border border-slate-300 hover:bg-slate-50 transition-colors">
-                Back to Dashboard
+            <a href="{{ route('dashboard') }}" class="btn btn--secondary btn--sm">
+                Back to dashboard
             </a>
         </div>
     </div>
 
     <!-- Alert / Feedback Messages -->
     @if (session()->has('success'))
-        <div class="mb-6 rounded-lg bg-teal-50 border border-teal-200 p-4 text-sm text-teal-800 flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-                <svg class="w-5 h-5 text-teal-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>{{ session('success') }}</span>
-            </div>
+        <div class="mb-6 card-surface p-4 text-sm text-ink flex items-center gap-2.5" role="status">
+            <svg class="w-4 h-4 text-green shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>{{ session('success') }}</span>
         </div>
     @endif
 
     @if (session()->has('error'))
-        <div class="mb-6 rounded-lg bg-rose-50 border border-rose-200 p-4 text-sm text-rose-800 flex items-center space-x-2">
-            <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <div class="mb-6 card-surface p-4 text-sm text-ink flex items-center gap-2.5" role="alert">
+            <svg class="w-4 h-4 text-purple shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span>{{ session('error') }}</span>
         </div>
     @endif
 
     @if($report->isCompleted() && !auth()->user()->isAdmin())
-        <div class="mb-6 rounded-lg bg-slate-100 border border-slate-300 p-4 text-sm text-slate-700 flex items-center space-x-2">
-            <svg class="w-5 h-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        <div class="mb-6 card-surface bg-surface-muted p-4 text-sm text-ink-muted flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-ink-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
             <span>This report is finalized and completed. You are viewing it in read-only mode.</span>
         </div>
     @endif
 
     <!-- 5-Tab Stepper Navigation -->
-    <div class="mb-8 bg-white rounded-xl border border-slate-200 p-2 shadow-sm">
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-1">
+    <div class="mb-6 card-surface p-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-1.5">
             @foreach($tabs as $index => $tab)
                 @php
                     $tabKey = $tab['key'];
@@ -124,32 +124,31 @@ class="max-w-5xl mx-auto pb-12">
                 @endphp
                 <button type="button"
                         wire:click="setTab('{{ $tabKey }}')"
-                        class="flex flex-col items-start p-3 rounded-lg text-left transition-all relative border {{ $isActive ? 'bg-teal-50/70 border-teal-600 shadow-xs' : 'border-transparent hover:bg-slate-50' }}">
-                    <div class="flex items-center justify-between w-full mb-1">
-                        <span class="text-xs font-bold {{ $isActive ? 'text-teal-700' : 'text-slate-400' }}">
-                            STEP {{ $index + 1 }}
+                        class="flex flex-col items-start p-3 rounded-[var(--radius-sm)] text-left transition-colors border {{ $isActive ? 'bg-badge-bg border-accent' : 'border-transparent hover:bg-surface-muted' }}">
+                    <div class="flex items-center justify-between w-full mb-1.5 gap-2">
+                        <span class="text-xs font-bold {{ $isActive ? 'text-accent' : 'text-ink-light' }}">
+                            Step {{ $index + 1 }}
                         </span>
-                        
-                        <!-- Status indicator dot/pill -->
+
                         @if($status === 'saved')
-                            <span class="inline-flex items-center text-[11px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200" title="Saved">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1"></span>
+                            <span class="badge badge--positive text-[11px] py-0.5 px-2" title="Saved">
+                                <span class="w-1.5 h-1.5 rounded-full bg-green" aria-hidden="true"></span>
                                 Saved
                             </span>
                         @elseif($status === 'in_progress')
-                            <span class="inline-flex items-center text-[11px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200" title="In Progress">
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1"></span>
-                                In Progress
+                            <span class="badge badge--accent text-[11px] py-0.5 px-2" title="In Progress">
+                                <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+                                In progress
                             </span>
                         @else
-                            <span class="inline-flex items-center text-[11px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded" title="Not Started">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mr-1"></span>
-                                Not Started
+                            <span class="badge badge--neutral text-[11px] py-0.5 px-2" title="Not Started">
+                                <span class="w-1.5 h-1.5 rounded-full bg-ink-light" aria-hidden="true"></span>
+                                Not started
                             </span>
                         @endif
                     </div>
 
-                    <span class="text-xs font-semibold {{ $isActive ? 'text-teal-950 font-bold' : 'text-slate-700' }} line-clamp-1">
+                    <span class="text-xs font-semibold {{ $isActive ? 'text-ink' : 'text-ink-muted' }} line-clamp-1">
                         {{ $tab['title'] }}
                     </span>
                 </button>
@@ -158,35 +157,35 @@ class="max-w-5xl mx-auto pb-12">
     </div>
 
     <!-- Active Tab Content Area -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 md:p-8">
-        
+    <div class="card-surface p-5 sm:p-6 md:p-8">
+
         <!-- Tab 1: General Information -->
         @if($currentTab === 'general_information')
             <div class="space-y-8">
-                <div class="border-b border-slate-100 pb-4">
-                    <h2 class="text-lg font-bold text-slate-900">1. General Information</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
+                <div class="border-b border-line pb-4">
+                    <h2 class="text-lg font-bold text-ink">1. General Information</h2>
+                    <p class="text-xs text-ink-muted mt-1">
                         Structured metrics and operational forecast. The system automatically formats your data into standard hotel report bullet points.
                     </p>
                 </div>
 
                 <!-- Group 1: Today's Overview -->
-                <div class="bg-slate-50/60 rounded-xl p-6 border border-slate-200">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-200/80 mb-5">
-                        <div class="flex items-center space-x-2">
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-teal-100 text-teal-800 font-bold text-xs">1.1</span>
-                            <h3 class="text-base font-bold text-slate-900">Today's Overview</h3>
+                <div class="bg-surface-muted rounded-[var(--radius-md)] p-5 sm:p-6 border border-line">
+                    <div class="flex items-center justify-between pb-3 border-b border-line mb-5 gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="inline-flex items-center justify-center px-2.5 h-6 rounded-full bg-badge-bg text-accent font-bold text-xs">1.1</span>
+                            <h3 class="text-base font-bold text-ink">Today's Overview</h3>
                         </div>
-                        <span class="text-xs text-slate-400">Structured Data Entry</span>
+                        <span class="text-xs text-ink-light">Structured data entry</span>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                         <!-- Occupancy (%) -->
                         <div>
-                            <label for="overview_occupancy" class="block text-xs font-semibold text-slate-700 mb-1">
+                            <label for="overview_occupancy" class="block text-xs font-semibold text-ink mb-1.5">
                                 Occupancy (%)
                             </label>
-                            <div class="relative rounded-lg shadow-2xs">
+                            <div class="relative">
                                 <input type="number"
                                        step="0.01"
                                        min="0"
@@ -194,115 +193,115 @@ class="max-w-5xl mx-auto pb-12">
                                        id="overview_occupancy"
                                        wire:model.live.debounce.300ms="overviewData.occupancy"
                                        placeholder="e.g. 20.00"
-                                       class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 pr-10 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
+                                       class="ds-input pr-10 tabular-nums" />
                                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                    <span class="text-xs font-medium text-slate-400">%</span>
+                                    <span class="text-xs font-medium text-ink-light">%</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Rooms Occupied -->
                         <div>
-                            <label for="overview_rooms_occupied" class="block text-xs font-semibold text-slate-700 mb-1">
-                                Rooms Occupied
+                            <label for="overview_rooms_occupied" class="block text-xs font-semibold text-ink mb-1.5">
+                                Rooms occupied
                             </label>
-                            <div class="relative rounded-lg shadow-2xs">
+                            <div class="relative">
                                 <input type="number"
                                        min="0"
                                        id="overview_rooms_occupied"
                                        wire:model.live.debounce.300ms="overviewData.rooms_occupied"
                                        placeholder="e.g. 15"
-                                       class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 pr-16 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
+                                       class="ds-input pr-16 tabular-nums" />
                                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                    <span class="text-xs font-medium text-slate-400">Rooms</span>
+                                    <span class="text-xs font-medium text-ink-light">Rooms</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Check-ins -->
                         <div>
-                            <label for="overview_check_ins" class="block text-xs font-semibold text-slate-700 mb-1">
+                            <label for="overview_check_ins" class="block text-xs font-semibold text-ink mb-1.5">
                                 Check-ins
                             </label>
-                            <div class="relative rounded-lg shadow-2xs">
+                            <div class="relative">
                                 <input type="number"
                                        min="0"
                                        id="overview_check_ins"
                                        wire:model.live.debounce.300ms="overviewData.check_ins"
                                        placeholder="e.g. 7"
-                                       class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 pr-16 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
+                                       class="ds-input pr-16 tabular-nums" />
                                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                    <span class="text-xs font-medium text-slate-400">Rooms</span>
+                                    <span class="text-xs font-medium text-ink-light">Rooms</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Check-outs -->
                         <div>
-                            <label for="overview_check_outs" class="block text-xs font-semibold text-slate-700 mb-1">
+                            <label for="overview_check_outs" class="block text-xs font-semibold text-ink mb-1.5">
                                 Check-outs
                             </label>
-                            <div class="relative rounded-lg shadow-2xs">
+                            <div class="relative">
                                 <input type="number"
                                        min="0"
                                        id="overview_check_outs"
                                        wire:model.live.debounce.300ms="overviewData.check_outs"
                                        placeholder="e.g. 7"
-                                       class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 pr-16 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
+                                       class="ds-input pr-16 tabular-nums" />
                                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                    <span class="text-xs font-medium text-slate-400">Rooms</span>
+                                    <span class="text-xs font-medium text-ink-light">Rooms</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Number of Guests (Adults + Children) -->
                         <div class="lg:col-span-2">
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="block text-xs font-semibold text-slate-700">
-                                    Number of Guests
+                            <div class="flex items-center justify-between mb-1.5 gap-2">
+                                <label class="block text-xs font-semibold text-ink">
+                                    Number of guests
                                 </label>
-                                <span class="text-xs font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                                <span class="badge badge--accent tabular-nums">
                                     Total: {{ $this->guestsTotal }} Pax
                                 </span>
                             </div>
                             <div class="grid grid-cols-2 gap-3">
-                                <div class="relative rounded-lg shadow-2xs">
+                                <div class="relative">
                                     <input type="number"
                                            min="0"
                                            id="overview_adults"
                                            wire:model.live.debounce.300ms="overviewData.guests_adults"
                                            placeholder="e.g. 31"
-                                           class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 pr-16 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
+                                           class="ds-input pr-16 tabular-nums" />
                                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                        <span class="text-xs font-medium text-slate-400">Adults</span>
+                                        <span class="text-xs font-medium text-ink-light">Adults</span>
                                     </div>
                                 </div>
-                                <div class="relative rounded-lg shadow-2xs">
+                                <div class="relative">
                                     <input type="number"
                                            min="0"
                                            id="overview_children"
                                            wire:model.live.debounce.300ms="overviewData.guests_children"
                                            placeholder="e.g. 2"
-                                           class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 pr-16 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
+                                           class="ds-input pr-16 tabular-nums" />
                                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                        <span class="text-xs font-medium text-slate-400">Children</span>
+                                        <span class="text-xs font-medium text-ink-light">Children</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Out of Order (OOO) Section -->
-                        <div class="md:col-span-2 lg:col-span-3 pt-3 border-t border-slate-200/60">
-                            <div class="flex items-center justify-between mb-2">
-                                <label class="block text-xs font-semibold text-slate-700">
+                        <div class="md:col-span-2 lg:col-span-3 pt-4 border-t border-line">
+                            <div class="flex items-center justify-between mb-2 gap-2">
+                                <label class="block text-xs font-semibold text-ink">
                                     Out of Order (OOO)
                                 </label>
                                 @if($this->oooCount > 0)
-                                    <span class="text-[11px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                                    <span class="badge badge--attention tabular-nums">
                                         {{ $this->oooCount }} {{ $this->oooCount === 1 ? 'Room' : 'Rooms' }} OOO
                                     </span>
                                 @else
-                                    <span class="text-[11px] text-slate-400">Optional (leave empty if none)</span>
+                                    <span class="text-xs text-ink-light">Optional (leave empty if none)</span>
                                 @endif
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -310,65 +309,65 @@ class="max-w-5xl mx-auto pb-12">
                                     <input type="text"
                                            wire:model.live.debounce.300ms="overviewData.ooo_rooms"
                                            placeholder="Room numbers, e.g. 2310, 2321, 3311"
-                                           class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
-                                    <p class="text-[11px] text-slate-400 mt-1">Separate room numbers with commas. '#' will be formatted automatically.</p>
+                                           class="ds-input" />
+                                    <p class="text-[11px] text-ink-muted mt-1">Separate room numbers with commas. '#' will be formatted automatically.</p>
                                 </div>
                                 <div>
                                     <input type="text"
                                            wire:model.live.debounce.300ms="overviewData.ooo_reason"
                                            placeholder="Reason, e.g. Preventive Maintenance Program"
-                                           class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
-                                    <p class="text-[11px] text-slate-400 mt-1">Brief explanation of out-of-order status.</p>
+                                           class="ds-input" />
+                                    <p class="text-[11px] text-ink-muted mt-1">Brief explanation of out-of-order status.</p>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Property Tours & Manager on Duty -->
-                        <div class="md:col-span-2 lg:col-span-3 pt-3 border-t border-slate-200/60 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="md:col-span-2 lg:col-span-3 pt-4 border-t border-line grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label for="overview_property_tours" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    Property Tours (Room #)
+                                <label for="overview_property_tours" class="block text-xs font-semibold text-ink mb-1.5">
+                                    Property tours (Room #)
                                 </label>
                                 <input type="text"
                                        id="overview_property_tours"
                                        wire:model.live.debounce.300ms="overviewData.property_tours"
                                        placeholder="e.g. 2311, 4103"
-                                       class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
-                                <p class="text-[11px] text-slate-400 mt-1">Inspected or show rooms. Omit if no tours took place.</p>
+                                       class="ds-input" />
+                                <p class="text-[11px] text-ink-muted mt-1">Inspected or show rooms. Omit if no tours took place.</p>
                             </div>
 
                             <div>
-                                <label for="overview_mod" class="block text-xs font-semibold text-slate-700 mb-1">
+                                <label for="overview_mod" class="block text-xs font-semibold text-ink mb-1.5">
                                     Manager on Duty (MOD)
                                 </label>
                                 <input type="text"
                                        id="overview_mod"
                                        wire:model.live.debounce.300ms="overviewData.manager_on_duty"
                                        placeholder="e.g. Ariawan, Agung Janardana, Laksmi"
-                                       class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
-                                <p class="text-[11px] text-slate-400 mt-1">Names separated by commas.</p>
+                                       class="ds-input" />
+                                <p class="text-[11px] text-ink-muted mt-1">Names separated by commas.</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Group 2: Forecast for Tomorrow -->
-                <div class="bg-slate-50/60 rounded-xl p-6 border border-slate-200">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-200/80 mb-5">
-                        <div class="flex items-center space-x-2">
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-teal-100 text-teal-800 font-bold text-xs">1.2</span>
-                            <h3 class="text-base font-bold text-slate-900">Forecast for Tomorrow</h3>
+                <div class="bg-surface-muted rounded-[var(--radius-md)] p-5 sm:p-6 border border-line">
+                    <div class="flex items-center justify-between pb-3 border-b border-line mb-5 gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="inline-flex items-center justify-center px-2.5 h-6 rounded-full bg-badge-bg text-accent font-bold text-xs">1.2</span>
+                            <h3 class="text-base font-bold text-ink">Forecast for Tomorrow</h3>
                         </div>
-                        <span class="text-xs text-slate-400">Structured Data Entry</span>
+                        <span class="text-xs text-ink-light">Structured data entry</span>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                         <!-- Projected Occupancy (%) -->
                         <div>
-                            <label for="forecast_occupancy" class="block text-xs font-semibold text-slate-700 mb-1">
-                                Projected Occupancy (%)
+                            <label for="forecast_occupancy" class="block text-xs font-semibold text-ink mb-1.5">
+                                Projected occupancy (%)
                             </label>
-                            <div class="relative rounded-lg shadow-2xs">
+                            <div class="relative">
                                 <input type="number"
                                        step="0.01"
                                        min="0"
@@ -376,61 +375,61 @@ class="max-w-5xl mx-auto pb-12">
                                        id="forecast_occupancy"
                                        wire:model.live.debounce.300ms="forecastData.projected_occupancy"
                                        placeholder="e.g. 16.00"
-                                       class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 pr-10 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
+                                       class="ds-input pr-10 tabular-nums" />
                                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                    <span class="text-xs font-medium text-slate-400">%</span>
+                                    <span class="text-xs font-medium text-ink-light">%</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Rooms Projected -->
                         <div>
-                            <label for="forecast_rooms_projected" class="block text-xs font-semibold text-slate-700 mb-1">
-                                Rooms Projected
+                            <label for="forecast_rooms_projected" class="block text-xs font-semibold text-ink mb-1.5">
+                                Rooms projected
                             </label>
-                            <div class="relative rounded-lg shadow-2xs">
+                            <div class="relative">
                                 <input type="number"
                                        min="0"
                                        id="forecast_rooms_projected"
                                        wire:model.live.debounce.300ms="forecastData.rooms_projected"
                                        placeholder="e.g. 12"
-                                       class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 pr-16 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
+                                       class="ds-input pr-16 tabular-nums" />
                                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                    <span class="text-xs font-medium text-slate-400">Rooms</span>
+                                    <span class="text-xs font-medium text-ink-light">Rooms</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Expected Check-ins (Optional) -->
                         <div>
-                            <label for="forecast_check_ins" class="block text-xs font-semibold text-slate-700 mb-1">
-                                Expected Check-ins <span class="text-slate-400 font-normal">(Optional)</span>
+                            <label for="forecast_check_ins" class="block text-xs font-semibold text-ink mb-1.5">
+                                Expected check-ins <span class="text-ink-light font-normal">(Optional)</span>
                             </label>
-                            <div class="relative rounded-lg shadow-2xs">
+                            <div class="relative">
                                 <input type="number"
                                        min="0"
                                        id="forecast_check_ins"
                                        wire:model.live.debounce.300ms="forecastData.expected_check_ins"
                                        placeholder="e.g. 5"
-                                       class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 pr-16 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
+                                       class="ds-input pr-16 tabular-nums" />
                                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                    <span class="text-xs font-medium text-slate-400">Rooms</span>
+                                    <span class="text-xs font-medium text-ink-light">Rooms</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Out of Order (OOO) for Tomorrow -->
-                        <div class="md:col-span-2 lg:col-span-3 pt-3 border-t border-slate-200/60">
-                            <div class="flex items-center justify-between mb-2">
-                                <label class="block text-xs font-semibold text-slate-700">
-                                    Out of Order (OOO) for Tomorrow
+                        <div class="md:col-span-2 lg:col-span-3 pt-4 border-t border-line">
+                            <div class="flex items-center justify-between mb-2 gap-2">
+                                <label class="block text-xs font-semibold text-ink">
+                                    Out of Order (OOO) for tomorrow
                                 </label>
                                 @if($this->forecastOooCount > 0)
-                                    <span class="text-[11px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                                    <span class="badge badge--attention tabular-nums">
                                         {{ $this->forecastOooCount }} {{ $this->forecastOooCount === 1 ? 'Room' : 'Rooms' }} OOO
                                     </span>
                                 @else
-                                    <span class="text-[11px] text-slate-400">Optional (leave empty if none)</span>
+                                    <span class="text-xs text-ink-light">Optional (leave empty if none)</span>
                                 @endif
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -438,15 +437,15 @@ class="max-w-5xl mx-auto pb-12">
                                     <input type="text"
                                            wire:model.live.debounce.300ms="forecastData.ooo_rooms"
                                            placeholder="Room numbers, e.g. 2310, 2321, 3311"
-                                           class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
-                                    <p class="text-[11px] text-slate-400 mt-1">Separate room numbers with commas.</p>
+                                           class="ds-input" />
+                                    <p class="text-[11px] text-ink-muted mt-1">Separate room numbers with commas.</p>
                                 </div>
                                 <div>
                                     <input type="text"
                                            wire:model.live.debounce.300ms="forecastData.ooo_reason"
                                            placeholder="Reason, e.g. Preventive Maintenance Program"
-                                           class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-slate-900 text-sm focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700" />
-                                    <p class="text-[11px] text-slate-400 mt-1">Brief reason for out-of-order status.</p>
+                                           class="ds-input" />
+                                    <p class="text-[11px] text-ink-muted mt-1">Brief reason for out-of-order status.</p>
                                 </div>
                             </div>
                         </div>
@@ -454,53 +453,53 @@ class="max-w-5xl mx-auto pb-12">
                 </div>
 
                 <!-- Live Generated Report Output Preview -->
-                <div class="bg-white rounded-xl p-6 border border-teal-200 shadow-2xs">
-                    <div class="flex items-center space-x-2 pb-3 border-b border-slate-100 mb-4">
-                        <svg class="w-4 h-4 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                <div class="card-surface p-5 sm:p-6">
+                    <div class="flex items-center gap-2 pb-3 border-b border-line mb-4">
+                        <svg class="w-4 h-4 text-accent shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                         </svg>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-teal-900">
-                            Live Report Output Preview
+                        <h4 class="text-xs font-bold text-accent">
+                            Live report output preview
                         </h4>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                         <!-- Today's Overview Preview -->
-                        <div class="bg-slate-50 rounded-lg p-4 border border-slate-200/80">
-                            <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2.5 pb-1 border-b border-slate-200">
+                        <div class="bg-surface-muted rounded-[var(--radius-sm)] p-4 border border-line">
+                            <h5 class="text-xs font-bold text-ink mb-2.5 pb-1.5 border-b border-line">
                                 Today's Overview
                             </h5>
                             @if(!empty($this->liveOverviewLines))
-                                <ul class="space-y-1.5 text-xs text-slate-800">
+                                <ul class="space-y-1.5 text-xs text-ink">
                                     @foreach($this->liveOverviewLines as $line)
                                         <li class="flex items-start">
-                                            <span class="text-teal-600 font-bold mr-2">•</span>
+                                            <span class="text-accent font-bold mr-2">•</span>
                                             <span>{{ $line }}</span>
                                         </li>
                                     @endforeach
                                 </ul>
                             @else
-                                <p class="text-xs italic text-slate-400">Enter metrics above to generate bullet points...</p>
+                                <p class="text-xs italic text-ink-light">Enter metrics above to generate bullet points…</p>
                             @endif
                         </div>
 
                         <!-- Forecast for Tomorrow Preview -->
-                        <div class="bg-slate-50 rounded-lg p-4 border border-slate-200/80">
-                            <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2.5 pb-1 border-b border-slate-200">
+                        <div class="bg-surface-muted rounded-[var(--radius-sm)] p-4 border border-line">
+                            <h5 class="text-xs font-bold text-ink mb-2.5 pb-1.5 border-b border-line">
                                 Forecast for Tomorrow
                             </h5>
                             @if(!empty($this->liveForecastLines))
-                                <ul class="space-y-1.5 text-xs text-slate-800">
+                                <ul class="space-y-1.5 text-xs text-ink">
                                     @foreach($this->liveForecastLines as $line)
                                         <li class="flex items-start">
-                                            <span class="text-teal-600 font-bold mr-2">•</span>
+                                            <span class="text-accent font-bold mr-2">•</span>
                                             <span>{{ $line }}</span>
                                         </li>
                                     @endforeach
                                 </ul>
                             @else
-                                <p class="text-xs italic text-slate-400">Enter forecast metrics above to generate bullet points...</p>
+                                <p class="text-xs italic text-ink-light">Enter forecast metrics above to generate bullet points…</p>
                             @endif
                         </div>
                     </div>
@@ -510,26 +509,26 @@ class="max-w-5xl mx-auto pb-12">
         <!-- Tab 2: Guest Experience & Concern -->
         @elseif($currentTab === 'guest_experience')
             <div class="space-y-6">
-                <div class="border-b border-slate-100 pb-4">
-                    <h2 class="text-lg font-bold text-slate-900">2. Guest Experience & Concern</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
+                <div class="border-b border-line pb-4">
+                    <h2 class="text-lg font-bold text-ink">2. Guest Experience &amp; Concern</h2>
+                    <p class="text-xs text-ink-muted mt-1">
                         Free-form paragraph text describing guest feedback, issues, and guest satisfaction remarks. Preserves line breaks and formatting as entered.
                     </p>
                 </div>
 
                 <div class="space-y-2">
-                    <label for="guest_experience" class="block text-sm font-semibold text-slate-800">
-                        Guest Experience & Concern
+                    <label for="guest_experience" class="block text-sm font-semibold text-ink">
+                        Guest Experience &amp; Concern
                     </label>
-                    <p class="text-xs text-slate-500">
+                    <p class="text-xs text-ink-muted">
                         Note: This is a paragraph narrative field. Content is stored as paragraph text with line breaks preserved (list normalization is not applied).
                     </p>
                     <textarea
                         id="guest_experience"
                         wire:model.live.debounce.1500ms="formData.guest_experience"
                         rows="8"
-                        class="block w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-slate-900 text-sm leading-relaxed placeholder-slate-400 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700 font-normal"
-                        placeholder="Enter guest feedback, compliments, complaints, and resolution details as paragraphs..."
+                        class="ds-input leading-relaxed"
+                        placeholder="Enter guest feedback, compliments, complaints, and resolution details as paragraphs…"
                     >{{ $formData['guest_experience'] ?? '' }}</textarea>
                 </div>
             </div>
@@ -537,128 +536,128 @@ class="max-w-5xl mx-auto pb-12">
         <!-- Tab 3: Departmental Activities -->
         @elseif($currentTab === 'departmental_activities')
             <div class="space-y-6" data-departmental-activities="true">
-                <div class="border-b border-slate-100 pb-4">
-                    <h2 class="text-lg font-bold text-slate-900">3. Departmental Activities</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
+                <div class="border-b border-line pb-4">
+                    <h2 class="text-lg font-bold text-ink">3. Departmental Activities</h2>
+                    <p class="text-xs text-ink-muted mt-1">
                         Detailed operational tasks and activities by department. Each department is stored independently.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <!-- 1. Engineering -->
-                    <div class="bg-slate-50/70 rounded-xl p-5 border border-slate-200">
-                        <div class="flex items-center space-x-2 mb-3">
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-teal-100 text-teal-800 font-bold text-xs">1</span>
-                            <h3 class="text-sm font-bold text-slate-900">Engineering</h3>
+                    <div class="bg-surface-muted rounded-[var(--radius-md)] p-5 border border-line">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-badge-bg text-accent font-bold text-xs">1</span>
+                            <h3 class="text-sm font-bold text-ink">Engineering</h3>
                         </div>
                         <x-list-input
                             name="engineering"
-                            label="Engineering Activities"
+                            label="Engineering activities"
                             wire:model.live.debounce.1500ms="formData.engineering"
                             :value="$formData['engineering'] ?? ''"
-                            placeholder="Engineering tasks, repairs, HVAC, generator logs..."
+                            placeholder="Engineering tasks, repairs, HVAC, generator logs…"
                             rows="5"
                             data-department-input="true"
                         />
                     </div>
 
                     <!-- 2. Food & Beverage — Production -->
-                    <div class="bg-slate-50/70 rounded-xl p-5 border border-slate-200">
-                        <div class="flex items-center space-x-2 mb-3">
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-teal-100 text-teal-800 font-bold text-xs">2</span>
-                            <h3 class="text-sm font-bold text-slate-900">Food & Beverage — Production</h3>
+                    <div class="bg-surface-muted rounded-[var(--radius-md)] p-5 border border-line">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-badge-bg text-accent font-bold text-xs">2</span>
+                            <h3 class="text-sm font-bold text-ink">Food &amp; Beverage — Production</h3>
                         </div>
                         <x-list-input
                             name="fb_production"
-                            label="F&B Production (Kitchen / Bakery)"
+                            label="F&amp;B Production (Kitchen / Bakery)"
                             wire:model.live.debounce.1500ms="formData.fb_production"
                             :value="$formData['fb_production'] ?? ''"
-                            placeholder="Kitchen prep, breakfast/dinner banquet production..."
+                            placeholder="Kitchen prep, breakfast/dinner banquet production…"
                             rows="5"
                             data-department-input="true"
                         />
                     </div>
 
                     <!-- 3. Food & Beverage — Service -->
-                    <div class="bg-slate-50/70 rounded-xl p-5 border border-slate-200">
-                        <div class="flex items-center space-x-2 mb-3">
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-teal-100 text-teal-800 font-bold text-xs">3</span>
-                            <h3 class="text-sm font-bold text-slate-900">Food & Beverage — Service</h3>
+                    <div class="bg-surface-muted rounded-[var(--radius-md)] p-5 border border-line">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-badge-bg text-accent font-bold text-xs">3</span>
+                            <h3 class="text-sm font-bold text-ink">Food &amp; Beverage — Service</h3>
                         </div>
                         <x-list-input
                             name="fb_service"
-                            label="F&B Service (Restaurant / Bar / Room Service)"
+                            label="F&amp;B Service (Restaurant / Bar / Room Service)"
                             wire:model.live.debounce.1500ms="formData.fb_service"
                             :value="$formData['fb_service'] ?? ''"
-                            placeholder="Restaurant seating, events, bar service updates..."
+                            placeholder="Restaurant seating, events, bar service updates…"
                             rows="5"
                             data-department-input="true"
                         />
                     </div>
 
                     <!-- 4. Housekeeping -->
-                    <div class="bg-slate-50/70 rounded-xl p-5 border border-slate-200">
-                        <div class="flex items-center space-x-2 mb-3">
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-teal-100 text-teal-800 font-bold text-xs">4</span>
-                            <h3 class="text-sm font-bold text-slate-900">Housekeeping</h3>
+                    <div class="bg-surface-muted rounded-[var(--radius-md)] p-5 border border-line">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-badge-bg text-accent font-bold text-xs">4</span>
+                            <h3 class="text-sm font-bold text-ink">Housekeeping</h3>
                         </div>
                         <x-list-input
                             name="housekeeping"
-                            label="Housekeeping & Rooms"
+                            label="Housekeeping &amp; Rooms"
                             wire:model.live.debounce.1500ms="formData.housekeeping"
                             :value="$formData['housekeeping'] ?? ''"
-                            placeholder="Room turnover, linen inventory, public area cleaning..."
+                            placeholder="Room turnover, linen inventory, public area cleaning…"
                             rows="5"
                             data-department-input="true"
                         />
                     </div>
 
                     <!-- 5. SPA -->
-                    <div class="bg-slate-50/70 rounded-xl p-5 border border-slate-200">
-                        <div class="flex items-center space-x-2 mb-3">
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-teal-100 text-teal-800 font-bold text-xs">5</span>
-                            <h3 class="text-sm font-bold text-slate-900">SPA</h3>
+                    <div class="bg-surface-muted rounded-[var(--radius-md)] p-5 border border-line">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-badge-bg text-accent font-bold text-xs">5</span>
+                            <h3 class="text-sm font-bold text-ink">SPA</h3>
                         </div>
                         <x-list-input
                             name="spa"
-                            label="SPA Treatments & Operations"
+                            label="SPA treatments &amp; operations"
                             wire:model.live.debounce.1500ms="formData.spa"
                             :value="$formData['spa'] ?? ''"
-                            placeholder="Spa appointments, product inventories, guest wellness..."
+                            placeholder="Spa appointments, product inventories, guest wellness…"
                             rows="5"
                             data-department-input="true"
                         />
                     </div>
 
                     <!-- 6. Security -->
-                    <div class="bg-slate-50/70 rounded-xl p-5 border border-slate-200">
-                        <div class="flex items-center space-x-2 mb-3">
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-teal-100 text-teal-800 font-bold text-xs">6</span>
-                            <h3 class="text-sm font-bold text-slate-900">Security</h3>
+                    <div class="bg-surface-muted rounded-[var(--radius-md)] p-5 border border-line">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-badge-bg text-accent font-bold text-xs">6</span>
+                            <h3 class="text-sm font-bold text-ink">Security</h3>
                         </div>
                         <x-list-input
                             name="security"
-                            label="Security & Safety Reports"
+                            label="Security &amp; safety reports"
                             wire:model.live.debounce.1500ms="formData.security"
                             :value="$formData['security'] ?? ''"
-                            placeholder="Patrol rounds, access checks, perimeter monitoring..."
+                            placeholder="Patrol rounds, access checks, perimeter monitoring…"
                             rows="5"
                             data-department-input="true"
                         />
                     </div>
 
                     <!-- 7. IT -->
-                    <div class="bg-slate-50/70 rounded-xl p-5 border border-slate-200">
-                        <div class="flex items-center space-x-2 mb-3">
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-teal-100 text-teal-800 font-bold text-xs">7</span>
-                            <h3 class="text-sm font-bold text-slate-900">IT</h3>
+                    <div class="bg-surface-muted rounded-[var(--radius-md)] p-5 border border-line">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-badge-bg text-accent font-bold text-xs">7</span>
+                            <h3 class="text-sm font-bold text-ink">IT</h3>
                         </div>
                         <x-list-input
                             name="it"
-                            label="IT Systems & Network"
+                            label="IT systems &amp; network"
                             wire:model.live.debounce.1500ms="formData.it"
                             :value="$formData['it'] ?? ''"
-                            placeholder="Network status, PMS / POS systems, hardware maintenance..."
+                            placeholder="Network status, PMS / POS systems, hardware maintenance…"
                             rows="5"
                             data-department-input="true"
                         />
@@ -669,9 +668,9 @@ class="max-w-5xl mx-auto pb-12">
         <!-- Tab 4: Operational Updates -->
         @elseif($currentTab === 'operational_updates')
             <div class="space-y-6">
-                <div class="border-b border-slate-100 pb-4">
-                    <h2 class="text-lg font-bold text-slate-900">4. Operational Updates</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
+                <div class="border-b border-line pb-4">
+                    <h2 class="text-lg font-bold text-ink">4. Operational Updates</h2>
+                    <p class="text-xs text-ink-muted mt-1">
                         General property operational updates, housekeeping status, or facilities announcements.
                     </p>
                 </div>
@@ -679,10 +678,10 @@ class="max-w-5xl mx-auto pb-12">
                 <div class="space-y-6">
                     <x-list-input
                         name="operational_updates"
-                        label="Operational Updates"
+                        label="Operational updates"
                         wire:model.live.debounce.1500ms="formData.operational_updates"
                         :value="$formData['operational_updates'] ?? ''"
-                        placeholder="Paste or type general operational updates..."
+                        placeholder="Paste or type general operational updates…"
                         helper="Inter-department notices, ongoing room deep-cleaning, pool chemical treatments, etc."
                         rows="7"
                     />
@@ -692,9 +691,9 @@ class="max-w-5xl mx-auto pb-12">
         <!-- Tab 5: Activities and Works Plan -->
         @elseif($currentTab === 'activities_works_plan')
             <div class="space-y-6">
-                <div class="border-b border-slate-100 pb-4">
-                    <h2 class="text-lg font-bold text-slate-900">5. Activities and Works Plan</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
+                <div class="border-b border-line pb-4">
+                    <h2 class="text-lg font-bold text-ink">5. Activities and Works Plan</h2>
+                    <p class="text-xs text-ink-muted mt-1">
                         Upcoming activities, preventative maintenance works, and scheduled operational plans.
                     </p>
                 </div>
@@ -702,10 +701,10 @@ class="max-w-5xl mx-auto pb-12">
                 <div class="space-y-6">
                     <x-list-input
                         name="activities_works_plan"
-                        label="Activities and Works Plan"
+                        label="Activities and works plan"
                         wire:model.live.debounce.1500ms="formData.activities_works_plan"
                         :value="$formData['activities_works_plan'] ?? ''"
-                        placeholder="Paste or type planned activities and works..."
+                        placeholder="Paste or type planned activities and works…"
                         helper="Upcoming projects, vendor visits, planned inspections, or scheduled system upgrades."
                         rows="7"
                     />
@@ -714,65 +713,62 @@ class="max-w-5xl mx-auto pb-12">
         @endif
 
         <!-- Action / Navigation Footer -->
-        <div class="mt-8 pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="mt-8 pt-6 border-t border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <!-- Left: Previous button -->
             <div>
                 @if($this->hasPreviousTab)
                     <button type="button"
                             wire:click="previous"
-                            class="inline-flex items-center px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 shadow-xs transition-colors">
-                        <svg class="w-4 h-4 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            class="btn btn--secondary">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
-                        Previous
+                        <span>Previous</span>
                     </button>
                 @endif
             </div>
 
             <!-- Right: Save & Save & Continue buttons -->
-            <div class="flex items-center space-x-3">
+            <div class="flex flex-wrap items-center gap-3">
                 @if($report->isDraft() || auth()->user()->isAdmin())
-                    <!-- Save only current tab -->
                     <button type="button"
                             wire:click="save"
                             wire:loading.attr="disabled"
-                            class="inline-flex items-center px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 shadow-xs transition-colors disabled:opacity-50">
-                        <span wire:loading wire:target="save" class="mr-2">
-                            <svg class="animate-spin h-3.5 w-3.5 text-slate-500 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            class="btn btn--secondary">
+                        <span wire:loading wire:target="save">
+                            <svg class="animate-spin h-3.5 w-3.5 text-ink-muted inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
                         </span>
-                        Save
+                        <span>Save</span>
                     </button>
 
-                    <!-- Save & Continue to next tab -->
                     <button type="button"
                             wire:click="saveAndContinue"
                             wire:loading.attr="disabled"
-                            class="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-teal-700 rounded-lg hover:bg-teal-800 shadow-xs transition-colors focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 disabled:opacity-50">
-                        <span wire:loading wire:target="saveAndContinue" class="mr-2">
-                            <svg class="animate-spin h-3.5 w-3.5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            class="btn btn--primary">
+                        <span wire:loading wire:target="saveAndContinue">
+                            <svg class="animate-spin h-3.5 w-3.5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
                         </span>
                         @if($this->hasNextTab)
-                            Save & Continue
-                            <svg class="w-4 h-4 ml-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            <span>Save &amp; Continue</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                             </svg>
                         @else
-                            Save & Finish
+                            <span>Save &amp; Finish</span>
                         @endif
                     </button>
 
                     @if(!$this->hasNextTab)
-                        <a href="{{ route('reports.preview', $report) }}"
-                           class="inline-flex items-center px-5 py-2 text-sm font-semibold text-teal-800 bg-teal-50 border border-teal-300 rounded-lg hover:bg-teal-100 shadow-xs transition-colors">
-                            Review Report
-                            <svg class="w-4 h-4 ml-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        <a href="{{ route('reports.preview', $report) }}" class="btn btn--accent">
+                            <span>Review report</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                             </svg>
                         </a>
                     @endif
