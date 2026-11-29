@@ -11,9 +11,19 @@ class GuestFollowUpEntry extends Model
         'guest_follow_up_id',
         'room_number',
         'note',
+        'flag_warning',
+        'flag_danger',
         'sort_order',
         'updated_by',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'flag_warning' => 'boolean',
+            'flag_danger'  => 'boolean',
+        ];
+    }
 
     public function guestFollowUp(): BelongsTo
     {

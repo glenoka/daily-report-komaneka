@@ -19,7 +19,6 @@ class Index extends Component
 {
     public string $selectedDate = '';
     public string $searchRoom = '';
-    public string $historyFilter = 'all'; // 'all' | 'room' | 'special_note'
     public string $newRoomNumber = '';
     public string $newSpecialNote = '';
     public string $lastSavedMessage = '';
@@ -27,8 +26,18 @@ class Index extends Component
     /** @var array<int, string> */
     public array $roomNotes = [];
 
+    /** @var array<int, bool> */
+    public array $roomWarnings = [];
+
+    /** @var array<int, bool> */
+    public array $roomDangers = [];
+
     /** @var array<int, string> */
     public array $specialNoteContents = [];
+
+    /** History for active modal */
+    public array $activeRoomHistory = [];
+    public int $activeHistoryEntryId = 0;
 
     public function mount(): void
     {
@@ -62,7 +71,7 @@ class Index extends Component
 
         $sheet = GuestFollowUp::firstOrCreate(
             [
-                'hotel_id' => $hotel->id,
+                'hotel_id'       => $hotel->id,
                 'follow_up_date' => $this->selectedDate,
             ],
             [
@@ -74,19 +83,21 @@ class Index extends Component
             foreach (GuestFollowUp::defaultRoomNumbers() as $idx => $roomNo) {
                 $sheet->entries()->create([
                     'room_number' => $roomNo,
-                    'note' => '',
-                    'sort_order' => $idx + 1,
-                    'updated_by' => auth()->id(),
+                    'note'        => '',
+                    'sort_order'  => $idx + 1,
+                    'updated_by'  => auth()->id(),
                 ]);
             }
         }
 
         if ($sheet->specialNotes()->count() === 0) {
-            $sheet->specialNotes()->create([
-                'content' => '',
-                'sort_order' => 1,
-                'updated_by' => auth()->id(),
-            ]);
+            for ($i = 1; $i <= 5; $i++) {
+                $sheet->specialNotes()->create([
+                    'content'    => '',
+                    'sort_order' => $i,
+                    'updated_by' => auth()->id(),
+                ]);
+            }
         }
 
         return $sheet;
@@ -97,9 +108,14 @@ class Index extends Component
         $sheet = $this->getOrCreateSheet();
         $sheet->load(['entries', 'specialNotes']);
 
-        $this->roomNotes = [];
+        $this->roomNotes    = [];
+        $this->roomWarnings = [];
+        $this->roomDangers  = [];
+
         foreach ($sheet->entries as $entry) {
-            $this->roomNotes[$entry->id] = (string) ($entry->note ?? '');
+            $this->roomNotes[$entry->id]    = (string) ($entry->note ?? '');
+            $this->roomWarnings[$entry->id] = (bool) ($entry->flag_warning ?? false);
+            $this->roomDangers[$entry->id]  = (bool) ($entry->flag_danger ?? false);
         }
 
         $this->specialNoteContents = [];
@@ -123,7 +139,7 @@ class Index extends Component
         }
 
         $entry->update([
-            'note' => $value,
+            'note'       => $value,
             'updated_by' => auth()->id(),
         ]);
 
@@ -140,13 +156,86 @@ class Index extends Component
         $this->lastSavedMessage = "Saved Room {$entry->room_number} ({$hash}) at " . now()->format('H:i:s');
     }
 
+    public function toggleFlag(int $entryId, string $flag): void
+    {
+        if (!in_array($flag, ['warning', 'danger'], true)) {
+            return;
+        }
+
+        $sheet = $this->getOrCreateSheet();
+        $entry = $sheet->entries()->whereKey($entryId)->firstOrFail();
+
+        $column      = "flag_{$flag}";
+        $otherColumn = $flag === 'warning' ? 'flag_danger' : 'flag_warning';
+        $newState    = !((bool) $entry->$column);
+
+        $updates = [
+            $column      => $newState,
+            'updated_by' => auth()->id(),
+        ];
+        if ($newState) {
+            $updates[$otherColumn] = false;
+        }
+
+        $entry->update($updates);
+
+        if ($flag === 'warning') {
+            $this->roomWarnings[$entryId] = $newState;
+            if ($newState) {
+                $this->roomDangers[$entryId] = false;
+            }
+        } else {
+            $this->roomDangers[$entryId] = $newState;
+            if ($newState) {
+                $this->roomWarnings[$entryId] = false;
+            }
+        }
+
+        $label = $flag === 'warning' ? 'Warning' : 'Danger';
+        $state = $newState ? 'ON' : 'OFF';
+        $this->lastSavedMessage = "{$label} flag {$state} — Room {$entry->room_number}";
+    }
+
+    public function loadRoomHistory(int $entryId): void
+    {
+        $sheet = $this->getOrCreateSheet();
+
+        $histories = $sheet->histories()
+            ->where('target_type', 'room')
+            ->where('target_id', $entryId)
+            ->orderByDesc('created_at')
+            ->limit(10)
+            ->get()
+            ->map(fn ($h) => [
+                'id'           => $h->id,
+                'commit_hash'  => $h->commit_hash,
+                'target_label' => $h->target_label,
+                'action'       => $h->action,
+                'old_value'    => $h->old_value,
+                'new_value'    => $h->new_value,
+                'user_name'    => $h->user_name,
+                'created_at'   => $h->created_at?->diffForHumans() ?? '',
+                'can_revert'   => $h->old_value !== null && $h->action !== 'deleted',
+            ])
+            ->toArray();
+
+        $this->activeRoomHistory    = $histories;
+        $this->activeHistoryEntryId = $entryId;
+    }
+
+    public function closeRoomHistory(): void
+    {
+        $this->activeRoomHistory    = [];
+        $this->activeHistoryEntryId = 0;
+    }
+
     public function addRoom(): void
     {
         $this->validate([
             'newRoomNumber' => ['required', 'string', 'max:20'],
         ]);
 
-        $sheet = $this->getOrCreateSheet();
+        $sheet  = $this->getOrCreateSheet();
         $roomNo = trim($this->newRoomNumber);
 
         if ($sheet->entries()->where('room_number', $roomNo)->exists()) {
@@ -155,15 +244,17 @@ class Index extends Component
         }
 
         $maxOrder = (int) $sheet->entries()->max('sort_order');
-        $entry = $sheet->entries()->create([
+        $entry    = $sheet->entries()->create([
             'room_number' => $roomNo,
-            'note' => '',
-            'sort_order' => $maxOrder + 1,
-            'updated_by' => auth()->id(),
+            'note'        => '',
+            'sort_order'  => $maxOrder + 1,
+            'updated_by'  => auth()->id(),
         ]);
 
-        $this->roomNotes[$entry->id] = '';
-        $this->newRoomNumber = '';
+        $this->roomNotes[$entry->id]    = '';
+        $this->roomWarnings[$entry->id] = false;
+        $this->roomDangers[$entry->id]  = false;
+        $this->newRoomNumber            = '';
 
         $hash = $this->recordHistory(
             $sheet,
@@ -181,7 +272,7 @@ class Index extends Component
     public function saveSpecialNote(int $specialNoteId, string $value): void
     {
         $sheet = $this->getOrCreateSheet();
-        $sn = $sheet->specialNotes()->whereKey($specialNoteId)->firstOrFail();
+        $sn    = $sheet->specialNotes()->whereKey($specialNoteId)->firstOrFail();
 
         $oldValue = trim((string) ($sn->content ?? ''));
         $newValue = trim($value);
@@ -193,7 +284,7 @@ class Index extends Component
         }
 
         $sn->update([
-            'content' => $value,
+            'content'    => $value,
             'updated_by' => auth()->id(),
         ]);
 
@@ -212,18 +303,18 @@ class Index extends Component
 
     public function addSpecialNote(): void
     {
-        $sheet = $this->getOrCreateSheet();
+        $sheet   = $this->getOrCreateSheet();
         $maxOrder = (int) $sheet->specialNotes()->max('sort_order');
         $content = trim($this->newSpecialNote);
 
         $sn = $sheet->specialNotes()->create([
-            'content' => $content,
+            'content'    => $content,
             'sort_order' => $maxOrder + 1,
             'updated_by' => auth()->id(),
         ]);
 
         $this->specialNoteContents[$sn->id] = $content;
-        $this->newSpecialNote = '';
+        $this->newSpecialNote               = '';
 
         $hash = $this->recordHistory(
             $sheet,
@@ -240,8 +331,8 @@ class Index extends Component
 
     public function deleteSpecialNote(int $specialNoteId): void
     {
-        $sheet = $this->getOrCreateSheet();
-        $sn = $sheet->specialNotes()->whereKey($specialNoteId)->firstOrFail();
+        $sheet    = $this->getOrCreateSheet();
+        $sn       = $sheet->specialNotes()->whereKey($specialNoteId)->firstOrFail();
         $oldValue = trim((string) ($sn->content ?? ''));
 
         $sn->delete();
@@ -262,7 +353,7 @@ class Index extends Component
 
     public function revertHistory(int $historyId): void
     {
-        $sheet = $this->getOrCreateSheet();
+        $sheet   = $this->getOrCreateSheet();
         $history = $sheet->histories()->whereKey($historyId)->firstOrFail();
 
         $restoreValue = (string) ($history->old_value ?? '');
@@ -272,7 +363,7 @@ class Index extends Component
             if ($entry) {
                 $currentValue = (string) ($entry->note ?? '');
                 $entry->update([
-                    'note' => $restoreValue,
+                    'note'       => $restoreValue,
                     'updated_by' => auth()->id(),
                 ]);
                 $this->roomNotes[$entry->id] = $restoreValue;
@@ -294,15 +385,15 @@ class Index extends Component
             if ($sn) {
                 $currentValue = (string) ($sn->content ?? '');
                 $sn->update([
-                    'content' => $restoreValue,
+                    'content'    => $restoreValue,
                     'updated_by' => auth()->id(),
                 ]);
                 $this->specialNoteContents[$sn->id] = $restoreValue;
             } else {
                 $currentValue = '';
-                $maxOrder = (int) $sheet->specialNotes()->max('sort_order');
-                $sn = $sheet->specialNotes()->create([
-                    'content' => $restoreValue,
+                $maxOrder     = (int) $sheet->specialNotes()->max('sort_order');
+                $sn           = $sheet->specialNotes()->create([
+                    'content'    => $restoreValue,
                     'sort_order' => $maxOrder + 1,
                     'updated_by' => auth()->id(),
                 ]);
@@ -323,11 +414,11 @@ class Index extends Component
         }
     }
 
-    public function copyFromPreviousDay(): void
+    public function copyFromPreviousDay(string $mode = 'fill_empty'): void
     {
-        $hotel = $this->resolveHotel();
+        $hotel        = $this->resolveHotel();
         $currentSheet = $this->getOrCreateSheet();
-        $prevDate = Carbon::parse($this->selectedDate)->subDay()->toDateString();
+        $prevDate     = Carbon::parse($this->selectedDate)->subDay()->toDateString();
 
         $prevSheet = GuestFollowUp::where('hotel_id', $hotel->id)
             ->where('follow_up_date', $prevDate)
@@ -339,44 +430,84 @@ class Index extends Component
             return;
         }
 
-        $copied = 0;
+        $copied      = 0;
         $prevEntries = $prevSheet->entries->keyBy('room_number');
 
         foreach ($currentSheet->entries as $entry) {
-            $prevNote = trim((string) ($prevEntries->get($entry->room_number)?->note ?? ''));
-            $currNote = trim((string) ($entry->note ?? ''));
+            $prevEntry = $prevEntries->get($entry->room_number);
+            $prevNote  = trim((string) ($prevEntry?->note ?? ''));
+            $currNote  = trim((string) ($entry->note ?? ''));
 
-            if ($prevNote !== '' && $currNote === '') {
-                $entry->update([
-                    'note' => $prevNote,
-                    'updated_by' => auth()->id(),
-                ]);
-                $this->roomNotes[$entry->id] = $prevNote;
-                $this->recordHistory(
-                    $currentSheet,
-                    'room',
-                    "Room {$entry->room_number}",
-                    $entry->id,
-                    '',
-                    $prevNote,
-                    'updated'
-                );
-                $copied++;
+            if ($mode === 'overwrite') {
+                // Overwrite: timpa semua, termasuk flags
+                $oldNote = $currNote;
+                $newNote = $prevNote;
+
+                $updates = [
+                    'note'         => $prevNote,
+                    'flag_warning' => (bool) ($prevEntry?->flag_warning ?? false),
+                    'flag_danger'  => (bool) ($prevEntry?->flag_danger ?? false),
+                    'updated_by'   => auth()->id(),
+                ];
+                $entry->update($updates);
+
+                $this->roomNotes[$entry->id]    = $prevNote;
+                $this->roomWarnings[$entry->id] = (bool) ($prevEntry?->flag_warning ?? false);
+                $this->roomDangers[$entry->id]  = (bool) ($prevEntry?->flag_danger ?? false);
+
+                if ($oldNote !== $newNote) {
+                    $this->recordHistory(
+                        $currentSheet,
+                        'room',
+                        "Room {$entry->room_number}",
+                        $entry->id,
+                        $oldNote,
+                        $newNote,
+                        'updated'
+                    );
+                    $copied++;
+                }
+            } else {
+                // Fill Empty: hanya isi yang kosong
+                if ($prevNote !== '' && $currNote === '') {
+                    $entry->update([
+                        'note'       => $prevNote,
+                        'updated_by' => auth()->id(),
+                    ]);
+                    $this->roomNotes[$entry->id] = $prevNote;
+                    $this->recordHistory(
+                        $currentSheet,
+                        'room',
+                        "Room {$entry->room_number}",
+                        $entry->id,
+                        '',
+                        $prevNote,
+                        'updated'
+                    );
+                    $copied++;
+                }
             }
         }
 
-        foreach ($prevSheet->specialNotes as $prevSn) {
-            $text = trim((string) ($prevSn->content ?? ''));
-            if ($text !== '') {
-                $exists = $currentSheet->specialNotes()->where('content', $text)->exists();
-                if (!$exists) {
-                    $maxOrder = (int) $currentSheet->specialNotes()->max('sort_order');
-                    $sn = $currentSheet->specialNotes()->create([
-                        'content' => $text,
-                        'sort_order' => $maxOrder + 1,
-                        'updated_by' => auth()->id(),
-                    ]);
-                    $this->specialNoteContents[$sn->id] = $text;
+        // Special notes
+        if ($mode === 'overwrite') {
+            // Hapus semua special notes hari ini, lalu copy dari kemarin
+            foreach ($currentSheet->specialNotes as $existingSn) {
+                $existingSn->delete();
+            }
+            $this->specialNoteContents = [];
+
+            $order = 0;
+            foreach ($prevSheet->specialNotes as $prevSn) {
+                $text = (string) ($prevSn->content ?? '');
+                $order++;
+                $sn = $currentSheet->specialNotes()->create([
+                    'content'    => $text,
+                    'sort_order' => $order,
+                    'updated_by' => auth()->id(),
+                ]);
+                $this->specialNoteContents[$sn->id] = $text;
+                if (trim($text) !== '') {
                     $this->recordHistory(
                         $currentSheet,
                         'special_note',
@@ -389,11 +520,51 @@ class Index extends Component
                     $copied++;
                 }
             }
+
+            // Jika kemarin kurang dari 5, tambahkan slot kosong
+            if ($order < 5) {
+                for ($i = $order + 1; $i <= 5; $i++) {
+                    $sn = $currentSheet->specialNotes()->create([
+                        'content'    => '',
+                        'sort_order' => $i,
+                        'updated_by' => auth()->id(),
+                    ]);
+                    $this->specialNoteContents[$sn->id] = '';
+                }
+            }
+        } else {
+            // Fill Empty: tambahkan special notes yang belum ada
+            foreach ($prevSheet->specialNotes as $prevSn) {
+                $text = trim((string) ($prevSn->content ?? ''));
+                if ($text !== '') {
+                    $exists = $currentSheet->specialNotes()->where('content', $text)->exists();
+                    if (!$exists) {
+                        $maxOrder = (int) $currentSheet->specialNotes()->max('sort_order');
+                        $sn       = $currentSheet->specialNotes()->create([
+                            'content'    => $text,
+                            'sort_order' => $maxOrder + 1,
+                            'updated_by' => auth()->id(),
+                        ]);
+                        $this->specialNoteContents[$sn->id] = $text;
+                        $this->recordHistory(
+                            $currentSheet,
+                            'special_note',
+                            'Special Note',
+                            $sn->id,
+                            null,
+                            $text,
+                            'added'
+                        );
+                        $copied++;
+                    }
+                }
+            }
         }
 
+        $modeLabel = $mode === 'overwrite' ? 'Overwrite' : 'Fill Empty';
         $this->lastSavedMessage = $copied > 0
-            ? "Copied {$copied} items from {$prevDate}."
-            : "Nothing new to copy from {$prevDate}.";
+            ? "Copied {$copied} items from {$prevDate} ({$modeLabel})."
+            : "Nothing new to copy from {$prevDate} ({$modeLabel}).";
     }
 
     protected function recordHistory(
@@ -409,16 +580,16 @@ class Index extends Component
 
         GuestFollowUpHistory::create([
             'guest_follow_up_id' => $sheet->id,
-            'commit_hash' => $hash,
-            'target_type' => $targetType,
-            'target_label' => $targetLabel,
-            'target_id' => $targetId,
-            'old_value' => $oldValue,
-            'new_value' => $newValue,
-            'action' => $action,
-            'user_id' => auth()->id(),
-            'user_name' => auth()->user()?->name ?? 'System',
-            'created_at' => now(),
+            'commit_hash'        => $hash,
+            'target_type'        => $targetType,
+            'target_label'       => $targetLabel,
+            'target_id'          => $targetId,
+            'old_value'          => $oldValue,
+            'new_value'          => $newValue,
+            'action'             => $action,
+            'user_id'            => auth()->id(),
+            'user_name'          => auth()->user()?->name ?? 'System',
+            'created_at'         => now(),
         ]);
 
         return $hash;
@@ -437,21 +608,16 @@ class Index extends Component
             });
         }
 
-        $entries = $entriesQuery->get();
-        $specialNotes = $sheet->specialNotes()->get();
-
-        $historiesQuery = $sheet->histories()->limit(50);
-        if ($this->historyFilter !== 'all') {
-            $historiesQuery->where('target_type', $this->historyFilter);
-        }
-        $histories = $historiesQuery->get();
+        $entries      = $entriesQuery->orderBy('sort_order')->get();
+        $specialNotes = $sheet->specialNotes()->orderBy('sort_order')->get();
 
         return view('livewire.guest-follow-ups.index', [
-            'sheet' => $sheet,
-            'entries' => $entries,
+            'sheet'        => $sheet,
+            'entries'      => $entries,
             'specialNotes' => $specialNotes,
-            'histories' => $histories,
-            'filledCount' => $entries->filter(fn ($e) => trim((string) $e->note) !== '')->count(),
+            'filledCount'  => $entries->filter(fn ($e) => trim((string) $e->note) !== '')->count(),
+            'warningCount' => $entries->filter(fn ($e) => (bool) $e->flag_warning)->count(),
+            'dangerCount'  => $entries->filter(fn ($e) => (bool) $e->flag_danger)->count(),
         ]);
     }
 }

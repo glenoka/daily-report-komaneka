@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports/{report}/export/pdf', [\App\Http\Controllers\ReportExportController::class, 'pdf'])->name('reports.export.pdf');
 
     Route::get('/guest-follow-up', GuestFollowUpsIndex::class)->name('guest-follow-up.index');
+    Route::get('/guest-follow-up/{guestFollowUp}/export/pdf', [\App\Http\Controllers\GuestFollowUpExportController::class, 'pdf'])->name('guest-follow-ups.export.pdf');
 
     Route::get('/hotels', HotelsIndex::class)->name('hotels.index');
     Route::get('/users', UsersIndex::class)->name('users.index');
