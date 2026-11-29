@@ -9,8 +9,11 @@ use Carbon\Carbon;
 class ReportPreviewService
 {
     public function __construct(
-        protected ReportTemplateService $templateService
-    ) {}
+        protected ReportTemplateService $templateService,
+        protected ?ReportTemplateFormatterService $formatterService = null
+    ) {
+        $this->formatterService ??= app(ReportTemplateFormatterService::class);
+    }
 
     /**
      * Build a consolidated preview DTO / array structure for a daily report.
@@ -30,8 +33,22 @@ class ReportPreviewService
         $dayName = $carbonDate->format('l');
         $introFormattedDate = $carbonDate->format('l, F jS Y');
 
-        $greeting = 'Dear Bapak and Ibu,';
-        $intro = "We are pleased to share daily report from {$hotelName} on {$introFormattedDate} as below:";
+        $rawHeaderTemplate = !empty(trim((string) $hotel?->whatsapp_header_template))
+            ? $hotel->whatsapp_header_template
+            : \App\Models\Hotel::defaultHeaderTemplate();
+
+        $headerText = $this->formatterService->render($rawHeaderTemplate, $carbonDate, $hotelName);
+        $headerLines = array_values(array_filter(
+            array_map('trim', explode("\n", $headerText)),
+            fn (string $line) => $line !== ''
+        ));
+
+        $greeting = $headerLines[0] ?? 'Dear Bapak and Ibu,';
+        $intro = count($headerLines) > 1
+            ? implode("\n", array_slice($headerLines, 1))
+            : '';
+
+        $footerText = $this->formatterService->render($hotel?->whatsapp_footer_template, $carbonDate, $hotelName);
 
         $template = $report->template ?? $this->templateService->getDefaultTemplate($hotel);
         $config = $template->config ?? [];
@@ -101,6 +118,8 @@ class ReportPreviewService
             'creator_name' => $report->creator?->name ?? 'Staff',
             'greeting' => $greeting,
             'intro' => $intro,
+            'header_text' => $headerText,
+            'footer_text' => $footerText,
             'intro_date' => $introFormattedDate,
             'tabs' => $tabsData,
             'total_sections' => $totalSections,

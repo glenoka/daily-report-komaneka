@@ -494,7 +494,7 @@ class="max-w-4xl mx-auto pb-12 space-y-6">
                     <x-list-input
                         prefix="2"
                         name="fb_production"
-                        label="F&amp;B — Production"
+                        label="F&B — Production"
                         wire:model.live.debounce.1500ms="formData.fb_production"
                         :value="$formData['fb_production'] ?? ''"
                         placeholder="Kitchen prep, bakery, banquet production…"
@@ -505,7 +505,7 @@ class="max-w-4xl mx-auto pb-12 space-y-6">
                     <x-list-input
                         prefix="3"
                         name="fb_service"
-                        label="F&amp;B — Service"
+                        label="F&B — Service"
                         wire:model.live.debounce.1500ms="formData.fb_service"
                         :value="$formData['fb_service'] ?? ''"
                         placeholder="Restaurant seating, bar, room service…"

@@ -14,13 +14,29 @@ class Hotel extends Model
         'name',
         'code',
         'is_active',
+        'whatsapp_header_template',
+        'whatsapp_footer_template',
+        'auto_backup_enabled',
+        'auto_backup_frequency',
+        'auto_backup_time',
+        'auto_backup_retention',
+        'last_backup_at',
+        'last_backup_file',
     ];
 
     protected function casts(): array
     {
         return [
             'is_active' => 'boolean',
+            'auto_backup_enabled' => 'boolean',
+            'auto_backup_retention' => 'integer',
+            'last_backup_at' => 'datetime',
         ];
+    }
+
+    public static function defaultHeaderTemplate(): string
+    {
+        return "Dear Bapak and Ibu,\n\nWe are pleased to share daily report from {{hotel_name}} on {{dd, MMMM Do YYYY}} as below:";
     }
 
     public function users(): HasMany

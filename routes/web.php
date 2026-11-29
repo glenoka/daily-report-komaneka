@@ -3,9 +3,11 @@
 use App\Actions\CreateDailyReport;
 use App\Livewire\Auth\Login;
 use App\Livewire\Dashboard;
+use App\Livewire\Hotels\Index as HotelsIndex;
 use App\Livewire\Reports\Index;
 use App\Livewire\Reports\Preview;
 use App\Livewire\Reports\Wizard;
+use App\Livewire\Users\Index as UsersIndex;
 use App\Models\Hotel;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +27,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports', Index::class)->name('reports.index');
     Route::get('/reports/create', function (CreateDailyReport $action) {
         $user = auth()->user();
+        abort_unless($user->canAccessMenu('create_report'), 403);
         $hotel = $user->hotel ?? Hotel::first();
         if (!$hotel) {
             return redirect()->route('dashboard')->with('error', 'No active hotel available.');
@@ -37,6 +40,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports/{report}/preview', Preview::class)->name('reports.preview');
     Route::get('/reports/{report}/export/docx', [\App\Http\Controllers\ReportExportController::class, 'docx'])->name('reports.export.docx');
     Route::get('/reports/{report}/export/pdf', [\App\Http\Controllers\ReportExportController::class, 'pdf'])->name('reports.export.pdf');
+
+    Route::get('/hotels', HotelsIndex::class)->name('hotels.index');
+    Route::get('/users', UsersIndex::class)->name('users.index');
 
     Route::post('/logout', function () {
         Auth::logout();

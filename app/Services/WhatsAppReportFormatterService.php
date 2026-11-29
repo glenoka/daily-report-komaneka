@@ -29,13 +29,16 @@ class WhatsAppReportFormatterService
         $previewData = $this->previewService->buildPreviewData($report);
         $dateFormatted = Carbon::parse($report->report_date)->format('d F Y');
 
-        $greeting  = $previewData['greeting'];  // "Dear Bapak and Ibu,"
-        $intro     = $previewData['intro'];      // "We are pleased to share daily report from … as below:"
+        $headerText = trim((string) ($previewData['header_text'] ?? ''));
 
         $lines = [];
-        $lines[] = $greeting;
-        $lines[] = "";
-        $lines[] = $intro;
+        if ($headerText !== '') {
+            $lines[] = $headerText;
+        } else {
+            $lines[] = $previewData['greeting'];
+            $lines[] = "";
+            $lines[] = $previewData['intro'];
+        }
         $lines[] = "";
         $lines[] = "*DAILY REPORT — " . strtoupper($dateFormatted) . "*";
 
@@ -95,6 +98,12 @@ class WhatsAppReportFormatterService
                     }
                 }
             }
+        }
+
+        $footerText = trim((string) ($previewData['footer_text'] ?? ''));
+        if ($footerText !== '') {
+            $lines[] = "";
+            $lines[] = $footerText;
         }
 
         return implode("\n", $lines);

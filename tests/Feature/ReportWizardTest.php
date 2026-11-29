@@ -109,8 +109,8 @@ class ReportWizardTest extends TestCase
 
         Livewire::test(Wizard::class, ['report' => $this->report, 'tab' => 'departmental_activities'])
             ->assertSee('Engineering')
-            ->assertSee('Food & Beverage — Production', false)
-            ->assertSee('Food & Beverage — Service', false)
+            ->assertSee('F&B — Production')
+            ->assertSee('F&B — Service')
             ->assertSee('Housekeeping')
             ->assertSee('SPA')
             ->assertSee('Security')

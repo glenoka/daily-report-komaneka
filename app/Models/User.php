@@ -48,4 +48,15 @@ class User extends Authenticatable
     {
         return $this->role === 'user';
     }
+
+    public function canAccessMenu(string $menuKey): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        $permissions = RolePermission::getMenuPermissions($this->role ?? 'user');
+
+        return (bool) ($permissions[$menuKey] ?? false);
+    }
 }

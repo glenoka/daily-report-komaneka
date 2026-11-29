@@ -91,7 +91,12 @@ class DocxGeneratorService
             $section->addText($this->cleanText($data['greeting']), 'GreetingStyle', 'GreetingPara');
         }
         if (!empty($data['intro'])) {
-            $section->addText($this->cleanText($data['intro']), 'IntroStyle', 'IntroPara');
+            foreach (explode("\n", (string) $data['intro']) as $introLine) {
+                $trimmedIntro = trim($introLine);
+                if ($trimmedIntro !== '') {
+                    $section->addText($this->cleanText($trimmedIntro), 'IntroStyle', 'IntroPara');
+                }
+            }
         }
 
         // Ordered Sections (1 to 5)
@@ -140,7 +145,18 @@ class DocxGeneratorService
             }
         }
 
-        // Report body ends without trailing footer
+        if (!empty($data['footer_text'])) {
+            $section->addTextBreak(1);
+            foreach (explode("\n", (string) $data['footer_text']) as $footerLine) {
+                $trimmedFooter = trim($footerLine);
+                if ($trimmedFooter !== '') {
+                    $section->addText($this->cleanText($trimmedFooter), 'BodyStyle', 'BodyPara');
+                } else {
+                    $section->addTextBreak(1);
+                }
+            }
+        }
+
         return $phpWord;
     }
 

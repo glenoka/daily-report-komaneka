@@ -34,31 +34,42 @@
 
                 <!-- Desktop Navigation -->
                 <nav class="hidden md:flex items-center gap-1" aria-label="Primary navigation">
-                    <a href="{{ route('dashboard') }}"
-                       class="nav-link"
-                       @if(request()->routeIs('dashboard')) aria-current="page" @endif>
-                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5M5.25 9.75V20a1 1 0 0 0 1 1h3.5v-5.25a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1V21h3.5a1 1 0 0 0 1-1V9.75" />
-                        </svg>
-                        <span>Dashboard</span>
-                    </a>
+                    @if(auth()->user()->canAccessMenu('dashboard'))
+                        <a href="{{ route('dashboard') }}"
+                           class="nav-link"
+                           @if(request()->routeIs('dashboard')) aria-current="page" @endif>
+                            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5M5.25 9.75V20a1 1 0 0 0 1 1h3.5v-5.25a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1V21h3.5a1 1 0 0 0 1-1V9.75" />
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
+                    @endif
 
-                    <a href="{{ route('reports.index') }}"
-                       class="nav-link"
-                       @if(request()->routeIs('reports.*')) aria-current="page" @endif>
-                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2.25 5H6.75A1.75 1.75 0 0 1 5 19.25V4.75C5 3.784 5.784 3 6.75 3h7.5L19 7.75v11.5c0 .966-.784 1.75-1.75 1.75Zm2.25-13h-4.5V3" />
-                        </svg>
-                        <span>Daily Reports</span>
-                    </a>
+                    @if(auth()->user()->canAccessMenu('reports'))
+                        <a href="{{ route('reports.index') }}"
+                           class="nav-link"
+                           @if(request()->routeIs('reports.*')) aria-current="page" @endif>
+                            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2.25 5H6.75A1.75 1.75 0 0 1 5 19.25V4.75C5 3.784 5.784 3 6.75 3h7.5L19 7.75v11.5c0 .966-.784 1.75-1.75 1.75Zm2.25-13h-4.5V3" />
+                            </svg>
+                            <span>Daily Reports</span>
+                        </a>
+                    @endif
 
                     @if(auth()->user()->isAdmin())
-                        <span class="nav-link opacity-50 cursor-default" aria-disabled="true">
+                        <a href="{{ route('hotels.index') }}"
+                           class="nav-link"
+                           @if(request()->routeIs('hotels.*')) aria-current="page" @endif>
                             <span>Hotels &amp; Settings</span>
-                        </span>
-                        <span class="nav-link opacity-50 cursor-default" aria-disabled="true">
+                        </a>
+                    @endif
+
+                    @if(auth()->user()->canAccessMenu('users'))
+                        <a href="{{ route('users.index') }}"
+                           class="nav-link"
+                           @if(request()->routeIs('users.*')) aria-current="page" @endif>
                             <span>Users &amp; Roles</span>
-                        </span>
+                        </a>
                     @endif
                 </nav>
 
@@ -72,7 +83,7 @@
                         </div>
                         <div class="hidden lg:block leading-tight">
                             <p class="text-xs font-semibold text-ink whitespace-nowrap">{{ auth()->user()->name }}</p>
-                            <p class="text-[11px] text-ink-muted whitespace-nowrap">{{ ucfirst(auth()->user()->role) }}</p>
+                            <p class="text-[11px] text-ink-muted whitespace-nowrap">{{ auth()->user()->isAdmin() ? 'Admin' : 'Staff' }}</p>
                         </div>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
@@ -115,27 +126,43 @@
                  x-transition:leave-start="opacity-100"
                  x-transition:leave-end="opacity-0">
                 <nav class="p-3 space-y-1" aria-label="Mobile navigation">
-                    <a href="{{ route('dashboard') }}"
-                       class="nav-link w-full min-h-[44px]"
-                       @if(request()->routeIs('dashboard')) aria-current="page" @endif>
-                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5M5.25 9.75V20a1 1 0 0 0 1 1h3.5v-5.25a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1V21h3.5a1 1 0 0 0 1-1V9.75" />
-                        </svg>
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="{{ route('reports.index') }}"
-                       class="nav-link w-full min-h-[44px]"
-                       @if(request()->routeIs('reports.*')) aria-current="page" @endif>
-                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2.25 5H6.75A1.75 1.75 0 0 1 5 19.25V4.75C5 3.784 5.784 3 6.75 3h7.5L19 7.75v11.5c0 .966-.784 1.75-1.75 1.75Zm2.25-13h-4.5V3" />
-                        </svg>
-                        <span>Daily Reports</span>
-                    </a>
+                    @if(auth()->user()->canAccessMenu('dashboard'))
+                        <a href="{{ route('dashboard') }}"
+                           class="nav-link w-full min-h-[44px]"
+                           @if(request()->routeIs('dashboard')) aria-current="page" @endif>
+                            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5M5.25 9.75V20a1 1 0 0 0 1 1h3.5v-5.25a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1V21h3.5a1 1 0 0 0 1-1V9.75" />
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
+                    @endif
+                    @if(auth()->user()->canAccessMenu('reports'))
+                        <a href="{{ route('reports.index') }}"
+                           class="nav-link w-full min-h-[44px]"
+                           @if(request()->routeIs('reports.*')) aria-current="page" @endif>
+                            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2.25 5H6.75A1.75 1.75 0 0 1 5 19.25V4.75C5 3.784 5.784 3 6.75 3h7.5L19 7.75v11.5c0 .966-.784 1.75-1.75 1.75Zm2.25-13h-4.5V3" />
+                            </svg>
+                            <span>Daily Reports</span>
+                        </a>
+                    @endif
 
-                    @if(auth()->user()->isAdmin())
+                    @if(auth()->user()->isAdmin() || auth()->user()->canAccessMenu('users'))
                         <p class="px-3.5 pt-2 text-xs font-medium text-ink-light">Administration</p>
-                        <span class="nav-link w-full min-h-[44px] opacity-50 cursor-default" aria-disabled="true">Hotels &amp; Settings</span>
-                        <span class="nav-link w-full min-h-[44px] opacity-50 cursor-default" aria-disabled="true">Users &amp; Roles</span>
+                        @if(auth()->user()->isAdmin())
+                            <a href="{{ route('hotels.index') }}"
+                               class="nav-link w-full min-h-[44px]"
+                               @if(request()->routeIs('hotels.*')) aria-current="page" @endif>
+                                Hotels &amp; Settings
+                            </a>
+                        @endif
+                        @if(auth()->user()->canAccessMenu('users'))
+                            <a href="{{ route('users.index') }}"
+                               class="nav-link w-full min-h-[44px]"
+                               @if(request()->routeIs('users.*')) aria-current="page" @endif>
+                                Users &amp; Roles
+                            </a>
+                        @endif
                     @endif
                 </nav>
 
@@ -146,7 +173,7 @@
                         </div>
                         <div class="min-w-0">
                             <p class="truncate text-xs font-semibold text-ink">{{ auth()->user()->name }}</p>
-                            <p class="text-[11px] text-ink-muted">{{ ucfirst(auth()->user()->role) }}</p>
+                            <p class="text-[11px] text-ink-muted">{{ auth()->user()->isAdmin() ? 'Admin' : 'Staff' }}</p>
                         </div>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
