@@ -67,6 +67,17 @@
                         </a>
                     @endif
 
+                    @if(auth()->user()->canAccessMenu('konsumsi_staff'))
+                        <a href="{{ route('konsumsi-staff.index') }}"
+                           class="nav-link whitespace-nowrap shrink-0"
+                           @if(request()->routeIs('konsumsi-staff.*')) aria-current="page" @endif>
+                            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 5.25h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5" />
+                            </svg>
+                            <span>Consumption List</span>
+                        </a>
+                    @endif
+
                     @if(auth()->user()->isAdmin() || auth()->user()->canAccessMenu('users'))
                         <div class="relative shrink-0" x-data="{ settingMenuOpen: false }">
                             <button type="button"
@@ -224,6 +235,17 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
                             </svg>
                             <span>Guest Follow Up</span>
+                        </a>
+                    @endif
+
+                    @if(auth()->user()->canAccessMenu('konsumsi_staff'))
+                        <a href="{{ route('konsumsi-staff.index') }}"
+                           class="nav-link w-full min-h-[44px]"
+                           @if(request()->routeIs('konsumsi-staff.*')) aria-current="page" @endif>
+                            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 5.25h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5" />
+                            </svg>
+                            <span>Consumption List</span>
                         </a>
                     @endif
 

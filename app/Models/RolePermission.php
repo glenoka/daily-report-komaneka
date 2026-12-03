@@ -39,6 +39,10 @@ class RolePermission extends Model
                 'label' => 'Guest Follow Up',
                 'description' => 'Manage daily room follow-up notes, special notes, and revision history.',
             ],
+            'konsumsi_staff' => [
+                'label' => 'Consumption List',
+                'description' => 'Manage daily staff consumption list and print sheets.',
+            ],
             'create_report' => [
                 'label' => 'Create Report',
                 'description' => 'Create and fill in new daily reports.',
@@ -62,6 +66,7 @@ class RolePermission extends Model
                 'dashboard' => true,
                 'reports' => true,
                 'guest_follow_up' => true,
+                'konsumsi_staff' => true,
                 'create_report' => true,
                 'users' => true,
             ];
@@ -71,6 +76,7 @@ class RolePermission extends Model
             'dashboard' => true,
             'reports' => true,
             'guest_follow_up' => true,
+            'konsumsi_staff' => true,
             'create_report' => true,
             'users' => false,
         ];

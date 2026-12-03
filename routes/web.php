@@ -5,6 +5,7 @@ use App\Livewire\Auth\Login;
 use App\Livewire\Dashboard;
 use App\Livewire\GuestFollowUps\Index as GuestFollowUpsIndex;
 use App\Livewire\Hotels\Index as HotelsIndex;
+use App\Livewire\KonsumsiStaff\Index as KonsumsiStaffIndex;
 use App\Livewire\Reports\Index;
 use App\Livewire\Reports\Preview;
 use App\Livewire\Reports\Wizard;
@@ -44,6 +45,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/guest-follow-up', GuestFollowUpsIndex::class)->name('guest-follow-up.index');
     Route::get('/guest-follow-up/{guestFollowUp}/export/pdf', [\App\Http\Controllers\GuestFollowUpExportController::class, 'pdf'])->name('guest-follow-ups.export.pdf');
+
+    Route::get('/konsumsi-staff', KonsumsiStaffIndex::class)->name('konsumsi-staff.index');
 
     Route::get('/hotels', HotelsIndex::class)->name('hotels.index');
     Route::get('/users', UsersIndex::class)->name('users.index');
