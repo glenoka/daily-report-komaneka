@@ -196,32 +196,50 @@
                                 </td>
                                 <td data-label="" class="text-right whitespace-nowrap">
                                     <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
-                                        <a href="{{ route('reports.wizard', $rep) }}"
-                                           class="btn btn--secondary btn--sm">
-                                            {{ $rep->isCompleted() ? 'View' : 'Resume' }}
-                                        </a>
+                                        @if(!$rep->isCompleted())
+                                            <a href="{{ route('reports.wizard', $rep) }}"
+                                               class="btn btn--secondary btn--sm">
+                                                Resume
+                                            </a>
+                                        @endif
+
                                         <a href="{{ route('reports.preview', $rep) }}"
                                            class="btn btn--secondary btn--sm"
                                            title="Consolidated Document Preview">
                                             Preview
                                         </a>
+
+                                        <button type="button"
+                                                wire:click="openWhatsAppModal({{ $rep->id }})"
+                                                class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-green-dark transition-colors hover:bg-surface-muted cursor-pointer"
+                                                title="WhatsApp Markdown Preview & Copy"
+                                                aria-label="WhatsApp Markdown Preview">
+                                            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M12.031 2C6.492 2 2 6.492 2 12.031c0 1.97.57 3.82 1.56 5.39l-1.04 3.81 3.91-1.02c1.51.92 3.28 1.45 5.17 1.45 5.54 0 10.031-4.492 10.031-10.031S17.57 2 12.031 2zm0 18.32c-1.67 0-3.23-.46-4.58-1.27l-.33-.2-2.31.61.62-2.25-.22-.35c-.9-1.42-1.42-3.1-1.42-4.86 0-4.6 3.75-8.35 8.35-8.35s8.35 3.75 8.35 8.35-3.75 8.35-8.35 8.35zm4.58-6.24c-.25-.13-1.48-.73-1.71-.81-.23-.08-.4-.13-.57.13-.17.25-.66.81-.81.98-.15.17-.3.19-.55.06-.25-.13-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.15-.25-.02-.39.11-.51.11-.11.25-.3.38-.45.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.45-.06-.13-.57-1.37-.78-1.87-.21-.5-.41-.43-.57-.44h-.49c-.17 0-.45.06-.68.32-.23.25-.89.87-.89 2.12s.91 2.46 1.04 2.63c.13.17 1.8 2.75 4.36 3.85.61.26 1.09.42 1.46.54.61.2 1.17.17 1.61.1.49-.07 1.48-.61 1.69-1.2.21-.59.21-1.1.15-1.2-.06-.1-.23-.17-.48-.3z"/>
+                                            </svg>
+                                        </button>
+
                                         @if($rep->isCompleted())
-                                            <a href="{{ route('reports.export.docx', $rep) }}"
-                                               class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-muted transition-colors hover:bg-surface-muted hover:text-accent"
-                                               title="Download Word (.docx)"
-                                               aria-label="Download Word document">
-                                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75h6L19 9.25v10A1.25 1.25 0 0 1 17.75 20.5H7.5A1.25 1.25 0 0 1 6.25 19.25V5A1.25 1.25 0 0 1 7.5 3.75Zm5.5 0v5.5h5M9 13.5h6M9 17h4" />
-                                                </svg>
-                                            </a>
-                                            <a href="{{ route('reports.export.pdf', $rep) }}"
-                                               class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-muted transition-colors hover:bg-surface-muted hover:text-accent"
-                                               title="Download PDF (.pdf)"
-                                               aria-label="Download PDF document">
-                                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 12-4-4m4 4 4-4M4 17.5v1.25A1.25 1.25 0 0 0 5.25 20h13.5A1.25 1.25 0 0 0 20 18.75V17.5" />
-                                                </svg>
-                                            </a>
+                                            <div class="inline-flex items-center rounded-full border border-line bg-surface overflow-hidden divide-x divide-line"
+                                                 role="group"
+                                                 aria-label="Download report">
+                                                <a href="{{ route('reports.export.pdf', $rep) }}"
+                                                   class="inline-flex items-center gap-1 px-3 h-8 text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors"
+                                                   title="Download PDF (.pdf)">
+                                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 12-4-4m4 4 4-4M4 17.5v1.25A1.25 1.25 0 0 0 5.25 20h13.5A1.25 1.25 0 0 0 20 18.75V17.5" />
+                                                    </svg>
+                                                    <span>PDF</span>
+                                                </a>
+                                                <a href="{{ route('reports.export.docx', $rep) }}"
+                                                   class="inline-flex items-center gap-1 px-3 h-8 text-xs font-medium text-accent hover:bg-badge-bg transition-colors"
+                                                   title="Download Word (.docx)">
+                                                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L18.5 9H15z" />
+                                                    </svg>
+                                                    <span>Word</span>
+                                                </a>
+                                            </div>
                                         @endif
                                     </div>
                                 </td>
@@ -249,4 +267,117 @@
             </div>
         @endif
     </section>
+
+    <!-- WhatsApp Markdown Preview Modal -->
+    @if($showWhatsAppModal)
+        <div x-data="{
+            copied: false,
+            copySuccessMessage: '',
+            copyWhatsApp() {
+                const text = $refs.modalWhatsappText.value;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        this.showCopied();
+                    }).catch(() => {
+                        this.fallbackCopy(text);
+                    });
+                } else {
+                    this.fallbackCopy(text);
+                }
+            },
+            fallbackCopy(text) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    this.showCopied();
+                } catch (e) {
+                    alert('Copying failed. Please manually select the text and copy.');
+                }
+                document.body.removeChild(ta);
+            },
+            showCopied() {
+                this.copied = true;
+                this.copySuccessMessage = 'Report copied to clipboard!';
+                setTimeout(() => {
+                    this.copied = false;
+                    this.copySuccessMessage = '';
+                }, 3000);
+            }
+        }" class="fixed inset-0 z-[var(--z-dropdown)] overflow-y-auto" aria-labelledby="dashboard-wa-modal-title" role="dialog" aria-modal="true">
+            <div class="flex items-center justify-center min-h-screen px-4 py-8">
+                <div class="fixed inset-0 bg-dark/50 transition-opacity" wire:click="closeWhatsAppModal"></div>
+
+                <div class="relative z-10 w-full max-w-2xl bg-surface rounded-[var(--radius-lg)] border border-line shadow-md overflow-hidden">
+                    <div class="px-6 pt-5 pb-4">
+                        <div class="flex items-center justify-between pb-4 border-b border-line gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="h-10 w-10 rounded-xl bg-surface-muted border border-line flex items-center justify-center text-green-dark shrink-0">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M12.031 2C6.492 2 2 6.492 2 12.031c0 1.97.57 3.82 1.56 5.39l-1.04 3.81 3.91-1.02c1.51.92 3.28 1.45 5.17 1.45 5.54 0 10.031-4.492 10.031-10.031S17.57 2 12.031 2zm0 18.32c-1.67 0-3.23-.46-4.58-1.27l-.33-.2-2.31.61.62-2.25-.22-.35c-.9-1.42-1.42-3.1-1.42-4.86 0-4.6 3.75-8.35 8.35-8.35s8.35 3.75 8.35 8.35-3.75 8.35-8.35 8.35zm4.58-6.24c-.25-.13-1.48-.73-1.71-.81-.23-.08-.4-.13-.57.13-.17.25-.66.81-.81.98-.15.17-.3.19-.55.06-.25-.13-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.15-.25-.02-.39.11-.51.11-.11.25-.3.38-.45.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.45-.06-.13-.57-1.37-.78-1.87-.21-.5-.41-.43-.57-.44h-.49c-.17 0-.45.06-.68.32-.23.25-.89.87-.89 2.12s.91 2.46 1.04 2.63c.13.17 1.8 2.75 4.36 3.85.61.26 1.09.42 1.46.54.61.2 1.17.17 1.61.1.49-.07 1.48-.61 1.69-1.2.21-.59.21-1.1.15-1.2-.06-.1-.23-.17-.48-.3z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-base font-bold text-ink" id="dashboard-wa-modal-title">
+                                        WhatsApp Report / Markdown Preview
+                                    </h3>
+                                    <p class="text-xs text-ink-muted">
+                                        Formatted for direct WhatsApp pasting without header or footer.
+                                    </p>
+                                </div>
+                            </div>
+                            <button type="button" wire:click="closeWhatsAppModal" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink" aria-label="Close modal">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div x-show="copySuccessMessage" x-cloak class="mt-3 p-2.5 bg-surface-muted border border-line text-ink text-xs rounded-lg flex items-center gap-2">
+                            <svg class="w-4 h-4 text-green shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span x-text="copySuccessMessage"></span>
+                        </div>
+
+                        <div class="mt-4">
+                            <textarea x-ref="modalWhatsappText" readonly class="ds-input h-72 font-mono text-xs bg-surface-muted whitespace-pre leading-relaxed select-all">{{ $whatsAppMarkdown }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface-muted px-6 py-4 flex flex-row-reverse gap-2 border-t border-line">
+                        <button type="button"
+                                @click="copyWhatsApp"
+                                class="btn btn--primary btn--sm">
+                            <template x-if="!copied">
+                                <span class="inline-flex items-center gap-1.5">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                    </svg>
+                                    <span>Copy report</span>
+                                </span>
+                            </template>
+                            <template x-if="copied">
+                                <span class="inline-flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    <span>Copied</span>
+                                </span>
+                            </template>
+                        </button>
+                        <button type="button"
+                                wire:click="closeWhatsAppModal"
+                                class="btn btn--secondary btn--sm">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

@@ -203,7 +203,7 @@
                                             @foreach($sec['items'] as $item)
                                                 <li class="flex items-start">
                                                     <span class="inline-block w-4 text-ink-muted shrink-0 font-bold">•</span>
-                                                    <span class="flex-1">{{ $item }}</span>
+                                                    <span class="flex-1 whitespace-pre-wrap">{{ $item }}</span>
                                                 </li>
                                             @endforeach
                                         </ul>

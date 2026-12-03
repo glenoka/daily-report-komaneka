@@ -95,14 +95,9 @@ class OverviewForecastFormatterService
             $lines[] = "Rooms Occupied: {$val} Rooms";
         }
 
-        // 3. Out of Order: 3 Rooms — #2310, #2321 & #3311 (Preventive Maintenance Program)
-        $oooRooms = $this->parseRoomList($data['ooo_rooms'] ?? null);
-        if (!empty($oooRooms)) {
-            $count = count($oooRooms);
-            $roomLabel = $count === 1 ? '1 Room' : "{$count} Rooms";
-            $formattedRooms = $this->formatRoomList($oooRooms);
-            $reason = !empty($data['ooo_reason']) ? ' (' . trim($data['ooo_reason']) . ')' : '';
-            $lines[] = "Out of Order: {$roomLabel} — {$formattedRooms}{$reason}";
+        // 3. Out of Order: 3 Rooms — #2310, #2321 & #3311
+        if ($oooLine = $this->formatOutOfOrderLine($data)) {
+            $lines[] = $oooLine;
         }
 
         // 4. Number of Guests: 33 Pax (31 Adults + 2 Children)
@@ -173,14 +168,9 @@ class OverviewForecastFormatterService
             $lines[] = "Rooms Projected: {$val} Rooms";
         }
 
-        // 3. Out of Order: 3 Rooms — #2310, #2321 & #3311 (Preventive Maintenance Program)
-        $oooRooms = $this->parseRoomList($data['ooo_rooms'] ?? null);
-        if (!empty($oooRooms)) {
-            $count = count($oooRooms);
-            $roomLabel = $count === 1 ? '1 Room' : "{$count} Rooms";
-            $formattedRooms = $this->formatRoomList($oooRooms);
-            $reason = !empty($data['ooo_reason']) ? ' (' . trim($data['ooo_reason']) . ')' : '';
-            $lines[] = "Out of Order: {$roomLabel} — {$formattedRooms}{$reason}";
+        // 3. Out of Order: 3 Rooms — #2310, #2321 & #3311
+        if ($oooLine = $this->formatOutOfOrderLine($data)) {
+            $lines[] = $oooLine;
         }
 
         // 4. Optional Check-ins / Expected Arrivals
@@ -196,6 +186,40 @@ class OverviewForecastFormatterService
         }
 
         return $lines;
+    }
+
+    /**
+     * Format Out of Order rooms and reason.
+     * When more than 1 room is listed, place indented reason lines below the room list.
+     */
+    protected function formatOutOfOrderLine(array $data): ?string
+    {
+        $oooRooms = $this->parseRoomList($data['ooo_rooms'] ?? null);
+        if (empty($oooRooms)) {
+            return null;
+        }
+
+        $count = count($oooRooms);
+        $roomLabel = $count === 1 ? '1 Room' : "{$count} Rooms";
+        $formattedRooms = $this->formatRoomList($oooRooms);
+        $rawReason = trim((string) ($data['ooo_reason'] ?? ''));
+
+        if ($rawReason === '') {
+            return "Out of Order: {$roomLabel} — {$formattedRooms}";
+        }
+
+        if ($count === 1) {
+            $inlineReason = preg_replace('/\s*\R+\s*/u', ' ', $rawReason);
+            return "Out of Order: {$roomLabel} — {$formattedRooms} ({$inlineReason})";
+        }
+
+        $reasonLines = array_values(array_filter(
+            array_map('trim', preg_split('/\R/u', $rawReason) ?: []),
+            fn (string $line) => $line !== ''
+        ));
+        $indented = implode("\n", array_map(fn (string $line) => "   {$line}", $reasonLines));
+
+        return "Out of Order: {$roomLabel} — {$formattedRooms}\n{$indented}";
     }
 
     /**

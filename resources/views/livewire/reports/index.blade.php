@@ -220,11 +220,13 @@
 
                                 <td data-label="" class="text-right whitespace-nowrap">
                                     <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
-                                        <a href="{{ route('reports.wizard', $report) }}"
-                                           class="btn btn--accent btn--sm"
-                                           title="{{ $report->isCompleted() ? 'View details in Wizard' : 'Resume editing draft' }}">
-                                            {{ $report->isCompleted() ? 'View' : 'Resume' }}
-                                        </a>
+                                        @if(!$report->isCompleted())
+                                            <a href="{{ route('reports.wizard', $report) }}"
+                                               class="btn btn--accent btn--sm"
+                                               title="Resume editing draft">
+                                                Resume
+                                            </a>
+                                        @endif
 
                                         <a href="{{ route('reports.preview', $report) }}"
                                            class="btn btn--secondary btn--sm"
@@ -234,38 +236,41 @@
 
                                         <button type="button"
                                                 wire:click="openWhatsAppModal({{ $report->id }})"
-                                                class="btn btn--secondary btn--sm"
-                                                title="WhatsApp Markdown Preview & Copy">
-                                            <svg class="h-3.5 w-3.5 text-green-dark" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-green-dark transition-colors hover:bg-surface-muted cursor-pointer"
+                                                title="WhatsApp Markdown Preview & Copy"
+                                                aria-label="WhatsApp Markdown Preview">
+                                            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                                 <path d="M12.031 2C6.492 2 2 6.492 2 12.031c0 1.97.57 3.82 1.56 5.39l-1.04 3.81 3.91-1.02c1.51.92 3.28 1.45 5.17 1.45 5.54 0 10.031-4.492 10.031-10.031S17.57 2 12.031 2zm0 18.32c-1.67 0-3.23-.46-4.58-1.27l-.33-.2-2.31.61.62-2.25-.22-.35c-.9-1.42-1.42-3.1-1.42-4.86 0-4.6 3.75-8.35 8.35-8.35s8.35 3.75 8.35 8.35-3.75 8.35-8.35 8.35zm4.58-6.24c-.25-.13-1.48-.73-1.71-.81-.23-.08-.4-.13-.57.13-.17.25-.66.81-.81.98-.15.17-.3.19-.55.06-.25-.13-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.15-.25-.02-.39.11-.51.11-.11.25-.3.38-.45.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.45-.06-.13-.57-1.37-.78-1.87-.21-.5-.41-.43-.57-.44h-.49c-.17 0-.45.06-.68.32-.23.25-.89.87-.89 2.12s.91 2.46 1.04 2.63c.13.17 1.8 2.75 4.36 3.85.61.26 1.09.42 1.46.54.61.2 1.17.17 1.61.1.49-.07 1.48-.61 1.69-1.2.21-.59.21-1.1.15-1.2-.06-.1-.23-.17-.48-.3z"/>
                                             </svg>
-                                            <span>WhatsApp</span>
                                         </button>
 
                                         @if($report->isCompleted())
-                                            <a href="{{ route('reports.export.docx', $report) }}"
-                                               class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-accent transition-colors hover:bg-badge-bg"
-                                               title="Download Word Document (.docx)"
-                                               aria-label="Download Word Document">
-                                                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L18.5 9H15z" />
-                                                </svg>
-                                            </a>
-
-                                            <a href="{{ route('reports.export.pdf', $report) }}"
-                                               class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
-                                               title="Download PDF Document (.pdf)"
-                                               aria-label="Download PDF Document">
-                                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 12-4-4m4 4 4-4M4 17.5v1.25A1.25 1.25 0 0 0 5.25 20h13.5A1.25 1.25 0 0 0 20 18.75V17.5" />
-                                                </svg>
-                                            </a>
+                                            <div class="inline-flex items-center rounded-full border border-line bg-surface overflow-hidden divide-x divide-line"
+                                                 role="group"
+                                                 aria-label="Download report">
+                                                <a href="{{ route('reports.export.pdf', $report) }}"
+                                                   class="inline-flex items-center gap-1 px-3 h-8 text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors"
+                                                   title="Download PDF Document (.pdf)">
+                                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 12-4-4m4 4 4-4M4 17.5v1.25A1.25 1.25 0 0 0 5.25 20h13.5A1.25 1.25 0 0 0 20 18.75V17.5" />
+                                                    </svg>
+                                                    <span>PDF</span>
+                                                </a>
+                                                <a href="{{ route('reports.export.docx', $report) }}"
+                                                   class="inline-flex items-center gap-1 px-3 h-8 text-xs font-medium text-accent hover:bg-badge-bg transition-colors"
+                                                   title="Download Word Document (.docx)">
+                                                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L18.5 9H15z" />
+                                                    </svg>
+                                                    <span>Word</span>
+                                                </a>
+                                            </div>
                                         @endif
 
                                         @if($report->isDraft() && auth()->user()->can('delete', $report))
                                             <button type="button"
                                                     wire:click="confirmDelete({{ $report->id }})"
-                                                    class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-muted transition-colors hover:bg-surface-muted hover:text-purple"
+                                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink-muted transition-colors hover:bg-surface-muted hover:text-purple cursor-pointer"
                                                     title="Delete draft"
                                                     aria-label="Delete draft">
                                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">

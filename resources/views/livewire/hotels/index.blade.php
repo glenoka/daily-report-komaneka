@@ -42,15 +42,6 @@
                 Configure hotel name, WhatsApp &amp; DOCX report header/footer templates, and automatic database backups.
             </p>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button type="button" wire:click="openCreateModal" class="btn btn--primary">
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
-                <span>Add Hotel</span>
-            </button>
-        </div>
     </div>
 
     <!-- 3-Column Hotels & Settings Table -->

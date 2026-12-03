@@ -543,31 +543,44 @@ class Index extends Component
                 }
             }
         } else {
-            // Fill Empty: tambahkan special notes yang belum ada
+            // Fill Empty: isi slot special note yang masih kosong saja (tanpa membuat baris baru)
+            $existingNotes = $currentSheet->specialNotes()->orderBy('sort_order')->get();
+            $existingTexts = $existingNotes
+                ->map(fn ($sn) => trim((string) ($sn->content ?? '')))
+                ->filter(fn ($t) => $t !== '')
+                ->all();
+            $emptySlots = $existingNotes
+                ->filter(fn ($sn) => trim((string) ($sn->content ?? '')) === '')
+                ->values();
+
             foreach ($prevSheet->specialNotes as $prevSn) {
-                $text = trim((string) ($prevSn->content ?? ''));
-                if ($text !== '') {
-                    $exists = $currentSheet->specialNotes()->where('content', $text)->exists();
-                    if (!$exists) {
-                        $maxOrder = (int) $currentSheet->specialNotes()->max('sort_order');
-                        $sn       = $currentSheet->specialNotes()->create([
-                            'content'    => $text,
-                            'sort_order' => $maxOrder + 1,
-                            'updated_by' => auth()->id(),
-                        ]);
-                        $this->specialNoteContents[$sn->id] = $text;
-                        $this->recordHistory(
-                            $currentSheet,
-                            'special_note',
-                            'Special Note',
-                            $sn->id,
-                            null,
-                            $text,
-                            'added'
-                        );
-                        $copied++;
-                    }
+                if ($emptySlots->isEmpty()) {
+                    break;
                 }
+
+                $text = trim((string) ($prevSn->content ?? ''));
+                if ($text === '' || in_array($text, $existingTexts, true)) {
+                    continue;
+                }
+
+                $slot = $emptySlots->shift();
+                $slot->update([
+                    'content'    => $text,
+                    'updated_by' => auth()->id(),
+                ]);
+                $this->specialNoteContents[$slot->id] = $text;
+                $existingTexts[] = $text;
+
+                $this->recordHistory(
+                    $currentSheet,
+                    'special_note',
+                    'Special Note',
+                    $slot->id,
+                    '',
+                    $text,
+                    'updated'
+                );
+                $copied++;
             }
         }
 

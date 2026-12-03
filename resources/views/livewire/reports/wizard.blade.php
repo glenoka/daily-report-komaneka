@@ -264,15 +264,16 @@ class="max-w-4xl mx-auto pb-12 space-y-6">
                                     </span>
                                 @endif
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
                                 <input type="text"
                                        wire:model.live.debounce.300ms="overviewData.ooo_rooms"
                                        placeholder="Rooms, e.g. 2310, 2321, 3311"
                                        class="ds-input" />
-                                <input type="text"
+                                <textarea
                                        wire:model.live.debounce.300ms="overviewData.ooo_reason"
+                                       rows="2"
                                        placeholder="Reason, e.g. Preventive Maintenance Program"
-                                       class="ds-input" />
+                                       class="ds-input leading-relaxed resize-y"></textarea>
                             </div>
                         </div>
 
@@ -383,15 +384,16 @@ class="max-w-4xl mx-auto pb-12 space-y-6">
                                     </span>
                                 @endif
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
                                 <input type="text"
                                        wire:model.live.debounce.300ms="forecastData.ooo_rooms"
                                        placeholder="Rooms, e.g. 2310, 2321, 3311"
                                        class="ds-input" />
-                                <input type="text"
+                                <textarea
                                        wire:model.live.debounce.300ms="forecastData.ooo_reason"
+                                       rows="2"
                                        placeholder="Reason, e.g. Preventive Maintenance Program"
-                                       class="ds-input" />
+                                       class="ds-input leading-relaxed resize-y"></textarea>
                             </div>
                         </div>
                     </div>

@@ -146,7 +146,7 @@
                                 @php
                                     $cleanText = preg_replace('/^[•●○◦▪▫‣⁃\-\*]\s*/u', '', trim($item));
                                 @endphp
-                                <li>{{ $cleanText }}</li>
+                                <li style="white-space: pre-wrap;">{{ $cleanText }}</li>
                             @endforeach
                         </ul>
                     @else
