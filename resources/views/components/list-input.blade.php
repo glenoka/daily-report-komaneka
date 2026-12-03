@@ -9,7 +9,9 @@
     'helper' => null,
 ])
 
-<div x-data="{
+<div wire:key="list-input-{{ $name }}"
+wire:ignore
+x-data="{
     rawUndo: '',
     showCleanedNotice: false,
     timer: null,
@@ -61,6 +63,8 @@ class="space-y-2">
 
     <div class="relative">
         <textarea
+            wire:ignore
+            wire:key="list-ta-{{ $name }}"
             x-ref="textarea"
             id="{{ $name }}"
             name="{{ $name }}"

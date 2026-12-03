@@ -473,7 +473,7 @@ class="max-w-4xl mx-auto pb-12 space-y-6">
 
         <!-- Tab 3: Departmental Activities -->
         @elseif($currentTab === 'departmental_activities')
-            <div class="space-y-6" data-departmental-activities="true">
+            <div wire:key="tab-departmental-activities" class="space-y-6" data-departmental-activities="true">
                 <div class="pb-4 border-b border-line">
                     <h2 class="text-lg font-bold text-ink">3. Departmental Activities</h2>
                     <p class="text-xs text-ink-muted mt-1">
