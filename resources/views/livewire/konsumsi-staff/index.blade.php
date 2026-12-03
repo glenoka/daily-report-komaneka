@@ -113,9 +113,9 @@
                 </thead>
                 <tbody>
                     <template x-for="(row, rowIndex) in rows" :key="rowIndex">
-                        <tr class="hover:bg-surface-muted/40 transition-colors">
-                            <td class="border border-line px-2 py-0.5 text-center text-ink-muted tabular-nums" x-text="rowIndex + 1"></td>
-                            <td class="border border-line px-2 py-0.5 text-left font-semibold text-ink">
+                        <tr class="odd:bg-surface even:bg-slate-100/85 hover:bg-slate-200/60 transition-colors">
+                            <td class="border border-slate-200 px-2 py-0.5 text-center text-ink-muted tabular-nums" x-text="rowIndex + 1"></td>
+                            <td class="border border-slate-200 px-2 py-0.5 text-left font-semibold text-ink">
                                 <input type="text"
                                        x-model="row.name"
                                        @input="scheduleSave()"
@@ -124,7 +124,7 @@
                                 <span class="hidden print:inline" x-text="row.name"></span>
                             </td>
                             <template x-for="colIndex in [0, 1, 2, 3, 4]" :key="colIndex">
-                                <td class="border border-line px-1.5 py-0.5 text-center">
+                                <td class="border border-slate-200 px-1.5 py-0.5 text-center">
                                     <input type="number"
                                            min="0"
                                            step="1"
@@ -243,11 +243,11 @@
                         </thead>
                         <tbody wire:ignore>
                             <template x-for="(row, rowIndex) in rows" :key="'pv-' + rowIndex">
-                                <tr class="odd:bg-surface even:bg-surface-muted/30">
-                                    <td class="border border-line px-2 py-1 text-center text-ink-muted tabular-nums" x-text="rowIndex + 1"></td>
-                                    <td class="border border-line px-2.5 py-1 text-left font-semibold text-ink" x-text="row.name"></td>
+                                <tr class="odd:bg-surface even:bg-slate-100/85">
+                                    <td class="border border-slate-200 px-2 py-1 text-center text-ink-muted tabular-nums" x-text="rowIndex + 1"></td>
+                                    <td class="border border-slate-200 px-2.5 py-1 text-left font-semibold text-ink" x-text="row.name"></td>
                                     <template x-for="colIndex in [0, 1, 2, 3, 4]" :key="'pv-col-' + colIndex">
-                                        <td class="border border-line px-2 py-1 text-center tabular-nums text-ink" x-text="row.values[colIndex] !== '' ? row.values[colIndex] : ''"></td>
+                                        <td class="border border-slate-200 px-2 py-1 text-center tabular-nums text-ink" x-text="row.values[colIndex] !== '' ? row.values[colIndex] : ''"></td>
                                     </template>
                                 </tr>
                             </template>
