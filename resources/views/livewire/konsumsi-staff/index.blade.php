@@ -98,24 +98,24 @@
             <table class="w-full min-w-[680px] border-collapse text-xs print:min-w-0" aria-label="Consumption list">
                 <thead>
                     <tr class="bg-badge-bg/60 text-accent text-[10px] font-bold uppercase tracking-wider">
-                        <th rowspan="2" class="border border-line px-2 py-1 text-center w-10">No</th>
-                        <th rowspan="2" class="border border-line px-2.5 py-1 text-left w-44">Department</th>
-                        <th colspan="2" class="border border-line px-2 py-1 text-center">Morning</th>
-                        <th colspan="2" class="border border-line px-2 py-1 text-center">Afternoon</th>
-                        <th rowspan="2" class="border border-line px-2 py-1 text-center">Night</th>
+                        <th rowspan="2" class="border border-slate-300 px-2 py-1 text-center w-10">No</th>
+                        <th rowspan="2" class="border border-slate-300 px-2.5 py-1 text-left w-44">Department</th>
+                        <th colspan="2" class="border border-slate-300 px-2 py-1 text-center">Morning</th>
+                        <th colspan="2" class="border border-slate-300 px-2 py-1 text-center">Afternoon</th>
+                        <th rowspan="2" class="border border-slate-300 px-2 py-1 text-center">Night</th>
                     </tr>
                     <tr class="bg-badge-bg/60 text-accent text-[10px] font-bold uppercase tracking-wider">
-                        <th class="border border-line px-2 py-1 text-center">Halal</th>
-                        <th class="border border-line px-2 py-1 text-center">Haram</th>
-                        <th class="border border-line px-2 py-1 text-center">Halal</th>
-                        <th class="border border-line px-2 py-1 text-center">Haram</th>
+                        <th class="border border-slate-300 px-2 py-1 text-center">Halal</th>
+                        <th class="border border-slate-300 px-2 py-1 text-center">Haram</th>
+                        <th class="border border-slate-300 px-2 py-1 text-center">Halal</th>
+                        <th class="border border-slate-300 px-2 py-1 text-center">Haram</th>
                     </tr>
                 </thead>
                 <tbody>
                     <template x-for="(row, rowIndex) in rows" :key="rowIndex">
                         <tr class="odd:bg-surface even:bg-slate-100/85 hover:bg-slate-200/60 transition-colors">
-                            <td class="border border-slate-200 px-2 py-0.5 text-center text-ink-muted tabular-nums" x-text="rowIndex + 1"></td>
-                            <td class="border border-slate-200 px-2 py-0.5 text-left font-semibold text-ink">
+                            <td class="border border-slate-300 px-2 py-0.5 text-center text-ink-muted tabular-nums" x-text="rowIndex + 1"></td>
+                            <td class="border border-slate-300 px-2 py-0.5 text-left font-semibold text-ink">
                                 <input type="text"
                                        x-model="row.name"
                                        @input="scheduleSave()"
@@ -124,7 +124,7 @@
                                 <span class="hidden print:inline" x-text="row.name"></span>
                             </td>
                             <template x-for="colIndex in [0, 1, 2, 3, 4]" :key="colIndex">
-                                <td class="border border-slate-200 px-1.5 py-0.5 text-center">
+                                <td class="border border-slate-300 px-1.5 py-0.5 text-center">
                                     <input type="number"
                                            min="0"
                                            step="1"
@@ -141,15 +141,15 @@
                 </tbody>
                 <tfoot>
                     <tr class="bg-badge-bg/40 font-bold text-ink">
-                        <td colspan="2" class="border border-line px-2.5 py-1 text-left uppercase text-[10px] tracking-wider">Total</td>
-                        <td class="border border-line px-2 py-1 text-center tabular-nums" x-text="colTotal(0)"></td>
-                        <td class="border border-line px-2 py-1 text-center tabular-nums" x-text="colTotal(1)"></td>
-                        <td class="border border-line px-2 py-1 text-center tabular-nums" x-text="colTotal(2)"></td>
-                        <td class="border border-line px-2 py-1 text-center tabular-nums" x-text="colTotal(3)"></td>
-                        <td class="border border-line px-2 py-1 text-center tabular-nums" x-text="colTotal(4)"></td>
+                        <td colspan="2" class="border border-slate-300 px-2.5 py-1 text-left uppercase text-[10px] tracking-wider">Total</td>
+                        <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(0)"></td>
+                        <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(1)"></td>
+                        <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(2)"></td>
+                        <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(3)"></td>
+                        <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(4)"></td>
                     </tr>
                     <tr class="bg-badge-bg/70 font-bold text-accent">
-                        <td colspan="7" class="border border-line px-2.5 py-1.5 text-center tracking-wider uppercase text-[11px]">
+                        <td colspan="7" class="border border-slate-300 px-2.5 py-1.5 text-center tracking-wider uppercase text-[11px]">
                             Grand Total <span class="ml-2 text-sm font-extrabold tabular-nums" x-text="grandTotal"></span>
                         </td>
                     </tr>
@@ -228,41 +228,41 @@
                     <table class="w-full border-collapse text-xs">
                         <thead>
                             <tr class="bg-badge-bg/60 text-accent text-[10px] font-bold uppercase tracking-wider">
-                                <th rowspan="2" class="border border-line px-2 py-1 text-center w-9">No</th>
-                                <th rowspan="2" class="border border-line px-2.5 py-1 text-left">Department</th>
-                                <th colspan="2" class="border border-line px-2 py-1 text-center">Morning</th>
-                                <th colspan="2" class="border border-line px-2 py-1 text-center">Afternoon</th>
-                                <th rowspan="2" class="border border-line px-2 py-1 text-center w-16">Night</th>
+                                <th rowspan="2" class="border border-slate-300 px-2 py-1 text-center w-9">No</th>
+                                <th rowspan="2" class="border border-slate-300 px-2.5 py-1 text-left">Department</th>
+                                <th colspan="2" class="border border-slate-300 px-2 py-1 text-center">Morning</th>
+                                <th colspan="2" class="border border-slate-300 px-2 py-1 text-center">Afternoon</th>
+                                <th rowspan="2" class="border border-slate-300 px-2 py-1 text-center w-16">Night</th>
                             </tr>
                             <tr class="bg-badge-bg/60 text-accent text-[10px] font-bold uppercase tracking-wider">
-                                <th class="border border-line px-2 py-1 text-center w-16">Halal</th>
-                                <th class="border border-line px-2 py-1 text-center w-16">Haram</th>
-                                <th class="border border-line px-2 py-1 text-center w-16">Halal</th>
-                                <th class="border border-line px-2 py-1 text-center w-16">Haram</th>
+                                <th class="border border-slate-300 px-2 py-1 text-center w-16">Halal</th>
+                                <th class="border border-slate-300 px-2 py-1 text-center w-16">Haram</th>
+                                <th class="border border-slate-300 px-2 py-1 text-center w-16">Halal</th>
+                                <th class="border border-slate-300 px-2 py-1 text-center w-16">Haram</th>
                             </tr>
                         </thead>
                         <tbody wire:ignore>
                             <template x-for="(row, rowIndex) in rows" :key="'pv-' + rowIndex">
                                 <tr class="odd:bg-surface even:bg-slate-100/85">
-                                    <td class="border border-slate-200 px-2 py-1 text-center text-ink-muted tabular-nums" x-text="rowIndex + 1"></td>
-                                    <td class="border border-slate-200 px-2.5 py-1 text-left font-semibold text-ink" x-text="row.name"></td>
+                                    <td class="border border-slate-300 px-2 py-1 text-center text-ink-muted tabular-nums" x-text="rowIndex + 1"></td>
+                                    <td class="border border-slate-300 px-2.5 py-1 text-left font-semibold text-ink" x-text="row.name"></td>
                                     <template x-for="colIndex in [0, 1, 2, 3, 4]" :key="'pv-col-' + colIndex">
-                                        <td class="border border-slate-200 px-2 py-1 text-center tabular-nums text-ink" x-text="row.values[colIndex] !== '' ? row.values[colIndex] : ''"></td>
+                                        <td class="border border-slate-300 px-2 py-1 text-center tabular-nums text-ink" x-text="row.values[colIndex] !== '' ? row.values[colIndex] : ''"></td>
                                     </template>
                                 </tr>
                             </template>
                         </tbody>
                         <tfoot wire:ignore>
                             <tr class="bg-badge-bg/40 font-bold text-ink">
-                                <td colspan="2" class="border border-line px-2.5 py-1 text-left uppercase text-[10px] tracking-wider">Total</td>
-                                <td class="border border-line px-2 py-1 text-center tabular-nums" x-text="colTotal(0)"></td>
-                                <td class="border border-line px-2 py-1 text-center tabular-nums" x-text="colTotal(1)"></td>
-                                <td class="border border-line px-2 py-1 text-center tabular-nums" x-text="colTotal(2)"></td>
-                                <td class="border border-line px-2 py-1 text-center tabular-nums" x-text="colTotal(3)"></td>
-                                <td class="border border-line px-2 py-1 text-center tabular-nums" x-text="colTotal(4)"></td>
+                                <td colspan="2" class="border border-slate-300 px-2.5 py-1 text-left uppercase text-[10px] tracking-wider">Total</td>
+                                <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(0)"></td>
+                                <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(1)"></td>
+                                <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(2)"></td>
+                                <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(3)"></td>
+                                <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(4)"></td>
                             </tr>
                             <tr class="bg-badge-bg/70 font-bold text-accent">
-                                <td colspan="7" class="border border-line px-2.5 py-1.5 text-center tracking-wider uppercase text-[11px]">
+                                <td colspan="7" class="border border-slate-300 px-2.5 py-1.5 text-center tracking-wider uppercase text-[11px]">
                                     Grand Total <span class="ml-2 text-sm font-extrabold tabular-nums" x-text="grandTotal"></span>
                                 </td>
                             </tr>
