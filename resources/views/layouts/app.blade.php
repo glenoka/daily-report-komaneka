@@ -7,6 +7,10 @@
 
     <title>{{ $title ?? 'Dashboard' }} — {{ config('app.name', 'Daily Reporting System') }}</title>
 
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
@@ -21,9 +25,9 @@
             <div class="nav-capsule__inner">
                 <!-- Brand -->
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 min-w-0 shrink-0">
-                    <span class="h-8 w-8 rounded-full bg-accent text-white flex items-center justify-center text-xs font-bold shrink-0">
-                        DR
-                    </span>
+                    <img src="{{ asset('images/luga_note.png') }}"
+                         alt="{{ config('app.name', 'Daily Report') }}"
+                         class="h-8 w-8 rounded-lg object-cover shrink-0">
                     <div class="min-w-0">
                         <p class="text-sm font-bold leading-tight text-ink whitespace-nowrap">Daily Report</p>
                         <p class="hidden sm:block text-[11px] text-ink-muted truncate max-w-44">
