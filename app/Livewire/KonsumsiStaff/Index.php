@@ -7,6 +7,7 @@ use App\Models\Hotel;
 use App\Models\KonsumsiStaff;
 use Carbon\Carbon;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Renderless;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -39,6 +40,7 @@ class Index extends Component
         }
     }
 
+    #[Renderless]
     public function saveRows(array $rows): void
     {
         $hotel = $this->resolveHotel();
@@ -69,8 +71,6 @@ class Index extends Component
                 'updated_by' => auth()->id(),
             ]
         );
-
-        $this->lastSavedMessage = 'Saved ' . now()->format('H:i:s');
     }
 
     protected function resolveHotel(): ?Hotel

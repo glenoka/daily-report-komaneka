@@ -1,6 +1,14 @@
 <div
+    data-hotel="{{ $hotelName }}"
+    data-date="{{ $displayDate }}"
+    data-occ="{{ $occ }}"
+    data-ea="{{ $ea }}"
+    data-ed="{{ $ed }}"
     x-data="{
-        previewModal: false,
+        screenshotModal: false,
+        screenshotDataUrl: '',
+        copyStatus: '',
+        savedText: '',
         saveTimer: null,
         rows: @js($rows),
         colTotal(colIndex) {
@@ -18,9 +26,11 @@
         },
         scheduleSave() {
             clearTimeout(this.saveTimer);
-            this.saveTimer = setTimeout(() => {
-                $wire.saveRows(this.rows);
-            }, 500);
+            this.saveTimer = setTimeout(async () => {
+                await $wire.saveRows(JSON.parse(JSON.stringify(this.rows)));
+                const d = new Date();
+                this.savedText = 'Saved ' + d.toTimeString().slice(0, 8);
+            }, 600);
         },
         sanitizeNumber(rowIndex, colIndex) {
             const raw = this.rows[rowIndex].values[colIndex];
@@ -31,6 +41,166 @@
         },
         printSheet() {
             window.print();
+        },
+        buildCanvas() {
+            const root = this.$root;
+            const hotel = root.dataset.hotel || 'Komaneka at Bisma';
+            const dateStr = root.dataset.date || '';
+            const occ = root.dataset.occ || '-';
+            const ea = root.dataset.ea || '-';
+            const ed = root.dataset.ed || '-';
+
+            const scale = 2;
+            const pad = 24;
+            const tableW = 720;
+            const width = tableW + pad * 2;
+            const rowH = 26;
+            const headerH = 54;
+            const statsH = 28;
+            const theadH = 44;
+            const tfootH = 58;
+            const height = pad * 2 + headerH + statsH + theadH + (this.rows.length * rowH) + tfootH;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width * scale;
+            canvas.height = height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+
+            // Background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+
+            // Title & Date
+            let y = pad;
+            ctx.fillStyle = '#172b2a';
+            ctx.font = 'bold 19px Inter, system-ui, -apple-system, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText('Consumption List', pad, y);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '12px Inter, system-ui, -apple-system, sans-serif';
+            ctx.fillText(hotel + ' — ' + dateStr, pad, y + 24);
+
+            y += headerH - 6;
+            ctx.strokeStyle = '#dbe4e8';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad, y);
+            ctx.lineTo(pad + tableW, y);
+            ctx.stroke();
+            y += 10;
+
+            // OCC / EA / ED strip
+            const stats = [
+                ['OCC (Occupancy): ', occ],
+                ['EA (Expected Arrival): ', ea],
+                ['ED (Expected Departure): ', ed]
+            ];
+            let sx = pad;
+            ctx.textBaseline = 'middle';
+            stats.forEach(([label, val]) => {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '600 11px Inter, system-ui, sans-serif';
+                ctx.fillText(label, sx, y + 8);
+                sx += ctx.measureText(label).width;
+
+                ctx.fillStyle = '#172b2a';
+                ctx.font = 'bold 12px Inter, system-ui, sans-serif';
+                ctx.fillText(val, sx, y + 8);
+                sx += ctx.measureText(val).width + 24;
+            });
+            y += statsH - 4;
+
+            // Column widths: No(42), Dept(218), 5 cols * 92 = 460 -> total 720
+            const cols = [42, 218, 92, 92, 92, 92, 92];
+            const colX = [pad];
+            for (let i = 0; i < cols.length; i++) {
+                colX.push(colX[i] + cols[i]);
+            }
+
+            const drawCell = (x, cy, w, h, text, opts = {}) => {
+                if (opts.bg) {
+                    ctx.fillStyle = opts.bg;
+                    ctx.fillRect(x, cy, w, h);
+                }
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(x, cy, w, h);
+
+                if (text !== '' && text !== null && text !== undefined) {
+                    ctx.fillStyle = opts.color || '#172b2a';
+                    ctx.font = opts.font || '12px Inter, system-ui, sans-serif';
+                    ctx.textAlign = opts.align || 'center';
+                    ctx.textBaseline = 'middle';
+                    const tx = opts.align === 'left' ? x + 10 : x + w / 2;
+                    ctx.fillText(String(text), tx, cy + h / 2);
+                }
+            };
+
+            // Table Header (2 rows, 22px each)
+            const h1 = 22;
+            const h2 = 22;
+            const thBg = '#edf5f4';
+            const thColor = '#0f766e';
+            const thFont = 'bold 10px Inter, system-ui, sans-serif';
+
+            drawCell(colX[0], y, cols[0], h1 + h2, 'NO', { bg: thBg, color: thColor, font: thFont });
+            drawCell(colX[1], y, cols[1], h1 + h2, 'DEPARTMENT', { bg: thBg, color: thColor, font: thFont, align: 'left' });
+            drawCell(colX[2], y, cols[2] + cols[3], h1, 'MORNING', { bg: thBg, color: thColor, font: thFont });
+            drawCell(colX[4], y, cols[4] + cols[5], h1, 'AFTERNOON', { bg: thBg, color: thColor, font: thFont });
+            drawCell(colX[6], y, cols[6], h1 + h2, 'NIGHT', { bg: thBg, color: thColor, font: thFont });
+
+            drawCell(colX[2], y + h1, cols[2], h2, 'HALAL', { bg: thBg, color: thColor, font: thFont });
+            drawCell(colX[3], y + h1, cols[3], h2, 'HARAM', { bg: thBg, color: thColor, font: thFont });
+            drawCell(colX[4], y + h1, cols[4], h2, 'HALAL', { bg: thBg, color: thColor, font: thFont });
+            drawCell(colX[5], y + h1, cols[5], h2, 'HARAM', { bg: thBg, color: thColor, font: thFont });
+            y += h1 + h2;
+
+            // Body rows
+            this.rows.forEach((row, idx) => {
+                const bg = idx % 2 === 0 ? '#ffffff' : '#f1f5f9';
+                drawCell(colX[0], y, cols[0], rowH, idx + 1, { bg, color: '#64748b', font: '12px Inter, system-ui, sans-serif' });
+                drawCell(colX[1], y, cols[1], rowH, row.name || '', { bg, color: '#172b2a', font: '600 12px Inter, system-ui, sans-serif', align: 'left' });
+                for (let c = 0; c < 5; c++) {
+                    const val = row.values[c] !== '' && row.values[c] !== null ? row.values[c] : '';
+                    drawCell(colX[2 + c], y, cols[2 + c], rowH, val, { bg, color: '#172b2a', font: '12px Inter, system-ui, sans-serif' });
+                }
+                y += rowH;
+            });
+
+            // Total row
+            const totH = 26;
+            drawCell(colX[0], y, cols[0] + cols[1], totH, 'TOTAL', { bg: '#edf5f4', color: '#172b2a', font: 'bold 11px Inter, system-ui, sans-serif', align: 'left' });
+            for (let c = 0; c < 5; c++) {
+                drawCell(colX[2 + c], y, cols[2 + c], totH, this.colTotal(c), { bg: '#edf5f4', color: '#172b2a', font: 'bold 12px Inter, system-ui, sans-serif' });
+            }
+            y += totH;
+
+            // Grand Total row
+            const gtH = 32;
+            drawCell(colX[0], y, tableW, gtH, 'GRAND TOTAL   ' + this.grandTotal, { bg: '#d9ecea', color: '#0f766e', font: 'bold 13px Inter, system-ui, sans-serif' });
+
+            return canvas;
+        },
+        async copyScreenshot() {
+            this.copyStatus = 'copying';
+            const canvas = this.buildCanvas();
+            try {
+                if (navigator.clipboard && window.ClipboardItem) {
+                    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                    this.copyStatus = 'copied';
+                    setTimeout(() => { this.copyStatus = ''; }, 2500);
+                    return;
+                }
+            } catch (e) {
+                // Clipboard blocked (e.g. non-HTTPS context) - fall through to image modal
+            }
+            this.screenshotDataUrl = canvas.toDataURL('image/png');
+            this.screenshotModal = true;
+            this.copyStatus = '';
         }
     }"
     class="max-w-5xl mx-auto pb-6 space-y-3 print:max-w-none print:pb-0 print:space-y-3"
@@ -45,21 +215,20 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5 shrink-0 print:hidden">
-            @if($lastSavedMessage !== '')
-                <span class="inline-flex items-center gap-1.5 text-xs text-green font-medium tabular-nums">
-                    <span class="h-1.5 w-1.5 rounded-full bg-green" aria-hidden="true"></span>
-                    <span>{{ $lastSavedMessage }}</span>
-                </span>
-            @endif
+            <span x-show="savedText !== ''"
+                  x-cloak
+                  class="inline-flex items-center gap-1.5 text-xs text-green font-medium tabular-nums">
+                <span class="h-1.5 w-1.5 rounded-full bg-green" aria-hidden="true"></span>
+                <span x-text="savedText"></span>
+            </span>
 
             <button type="button"
-                    @click="previewModal = true"
-                    class="btn btn--primary btn--sm">
+                    @click="copyScreenshot()"
+                    class="btn btn--primary btn--sm cursor-pointer">
                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                 </svg>
-                <span>Preview</span>
+                <span x-text="copyStatus === 'copied' ? 'Copied!' : (copyStatus === 'copying' ? 'Copying…' : 'Copy Image')"></span>
             </button>
 
             <button type="button"
@@ -162,113 +331,32 @@
         </div>
     </div>
 
-    <!-- Compact Preview Modal (fits all data on one screen) -->
-    <div x-show="previewModal"
+    <!-- Fallback Screenshot Modal (when browser blocks Clipboard API on HTTP) -->
+    <div x-show="screenshotModal"
          x-cloak
-         @keydown.escape.window="previewModal = false"
-         @click="previewModal = false"
-         x-transition:enter="transition ease-out duration-150"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-100"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0"
-         class="fixed inset-0 z-[300] flex items-center justify-center p-3 sm:p-5 print:hidden"
-         style="background: rgba(0, 0, 0, 0.5);"
+         @keydown.escape.window="screenshotModal = false"
+         @click="screenshotModal = false"
+         class="fixed inset-0 z-[350] flex items-center justify-center p-4 print:hidden"
+         style="background: rgba(0, 0, 0, 0.55);"
          role="dialog"
-         aria-modal="true"
-         aria-labelledby="konsumsi-preview-title">
-        <div @click.stop
-             class="bg-surface rounded-2xl border border-line shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
-            <!-- Modal Header -->
-            <div class="px-5 py-3 border-b border-line flex items-center justify-between gap-3 shrink-0">
+         aria-modal="true">
+        <div @click.stop class="bg-surface rounded-2xl border border-line shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-3 border-b border-line flex items-center justify-between gap-3">
                 <div>
-                    <h2 id="konsumsi-preview-title" class="text-sm font-bold text-ink">Consumption List — Preview</h2>
-                    <p class="text-[11px] text-ink-muted">
-                        {{ $hotelName }} — {{ $displayDate }}
-                    </p>
+                    <h3 class="text-sm font-bold text-ink">Copy Image</h3>
+                    <p class="text-[11px] text-ink-muted">Browser blocked direct clipboard on HTTP — right-click the image below and select <strong>Copy image</strong>.</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button type="button"
-                            @click="printSheet()"
-                            class="btn btn--secondary btn--sm">
-                        Print
-                    </button>
-                    <button type="button"
-                            @click="previewModal = false"
-                            class="h-8 w-8 inline-flex items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
-                            aria-label="Close preview">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
+                <button type="button"
+                        @click="screenshotModal = false"
+                        class="h-8 w-8 inline-flex items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
+                        aria-label="Close">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
-
-            <!-- Modal Body (compact scale so all rows fit on screen) -->
-            <div class="p-4 sm:p-5 overflow-y-auto space-y-3">
-                <!-- Simple Forecast Strip -->
-                <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs">
-                    <div>
-                        <span class="font-semibold text-ink-muted uppercase">OCC:</span>
-                        <span class="font-bold text-ink tabular-nums ml-1">{{ $occ }}</span>
-                    </div>
-                    <div>
-                        <span class="font-semibold text-ink-muted uppercase">EA:</span>
-                        <span class="font-bold text-ink tabular-nums ml-1">{{ $ea }}</span>
-                    </div>
-                    <div>
-                        <span class="font-semibold text-ink-muted uppercase">ED:</span>
-                        <span class="font-bold text-ink tabular-nums ml-1">{{ $ed }}</span>
-                    </div>
-                </div>
-
-                <!-- Compact Table -->
-                <div class="overflow-x-auto">
-                    <table class="w-full border-collapse text-xs">
-                        <thead>
-                            <tr class="bg-badge-bg/60 text-accent text-[10px] font-bold uppercase tracking-wider">
-                                <th rowspan="2" class="border border-slate-300 px-2 py-1 text-center w-9">No</th>
-                                <th rowspan="2" class="border border-slate-300 px-2.5 py-1 text-left">Department</th>
-                                <th colspan="2" class="border border-slate-300 px-2 py-1 text-center">Morning</th>
-                                <th colspan="2" class="border border-slate-300 px-2 py-1 text-center">Afternoon</th>
-                                <th rowspan="2" class="border border-slate-300 px-2 py-1 text-center w-16">Night</th>
-                            </tr>
-                            <tr class="bg-badge-bg/60 text-accent text-[10px] font-bold uppercase tracking-wider">
-                                <th class="border border-slate-300 px-2 py-1 text-center w-16">Halal</th>
-                                <th class="border border-slate-300 px-2 py-1 text-center w-16">Haram</th>
-                                <th class="border border-slate-300 px-2 py-1 text-center w-16">Halal</th>
-                                <th class="border border-slate-300 px-2 py-1 text-center w-16">Haram</th>
-                            </tr>
-                        </thead>
-                        <tbody wire:ignore>
-                            <template x-for="(row, rowIndex) in rows" :key="'pv-' + rowIndex">
-                                <tr class="odd:bg-surface even:bg-slate-100/85">
-                                    <td class="border border-slate-300 px-2 py-1 text-center text-ink-muted tabular-nums" x-text="rowIndex + 1"></td>
-                                    <td class="border border-slate-300 px-2.5 py-1 text-left font-semibold text-ink" x-text="row.name"></td>
-                                    <template x-for="colIndex in [0, 1, 2, 3, 4]" :key="'pv-col-' + colIndex">
-                                        <td class="border border-slate-300 px-2 py-1 text-center tabular-nums text-ink" x-text="row.values[colIndex] !== '' ? row.values[colIndex] : ''"></td>
-                                    </template>
-                                </tr>
-                            </template>
-                        </tbody>
-                        <tfoot wire:ignore>
-                            <tr class="bg-badge-bg/40 font-bold text-ink">
-                                <td colspan="2" class="border border-slate-300 px-2.5 py-1 text-left uppercase text-[10px] tracking-wider">Total</td>
-                                <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(0)"></td>
-                                <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(1)"></td>
-                                <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(2)"></td>
-                                <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(3)"></td>
-                                <td class="border border-slate-300 px-2 py-1 text-center tabular-nums" x-text="colTotal(4)"></td>
-                            </tr>
-                            <tr class="bg-badge-bg/70 font-bold text-accent">
-                                <td colspan="7" class="border border-slate-300 px-2.5 py-1.5 text-center tracking-wider uppercase text-[11px]">
-                                    Grand Total <span class="ml-2 text-sm font-extrabold tabular-nums" x-text="grandTotal"></span>
-                                </td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
+            <div class="p-4 overflow-y-auto bg-surface-muted/40 flex justify-center">
+                <img :src="screenshotDataUrl" alt="Consumption List Screenshot" class="max-w-full rounded-lg border border-slate-300 shadow-sm">
             </div>
         </div>
     </div>
