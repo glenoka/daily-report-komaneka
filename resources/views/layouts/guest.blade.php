@@ -7,9 +7,9 @@
 
     <title>{{ config('app.name', 'Daily Reporting System') }}</title>
 
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/luga_logo.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/luga_logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/luga_logo.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

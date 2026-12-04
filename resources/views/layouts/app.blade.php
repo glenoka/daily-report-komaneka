@@ -7,9 +7,9 @@
 
     <title>{{ $title ?? 'Dashboard' }} — {{ config('app.name', 'Daily Reporting System') }}</title>
 
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/luga_logo.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/luga_logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/luga_logo.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,9 +25,9 @@
             <div class="nav-capsule__inner">
                 <!-- Brand -->
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 min-w-0 shrink-0">
-                    <img src="{{ asset('images/luga_note.png') }}"
+                    <img src="{{ asset('images/luga_logo.png') }}"
                          alt="{{ config('app.name', 'Daily Report') }}"
-                         class="h-8 w-8 rounded-lg object-cover shrink-0">
+                         class="h-8 w-8 rounded-lg object-contain shrink-0">
                     <div class="min-w-0">
                         <p class="text-sm font-bold leading-tight text-ink whitespace-nowrap">Daily Report</p>
                         <p class="hidden sm:block text-[11px] text-ink-muted truncate max-w-44">
