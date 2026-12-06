@@ -344,6 +344,8 @@
                             <span x-text="copySuccessMessage"></span>
                         </div>
 
+                        @include('livewire.partials.whatsapp-direct-send')
+
                         <div class="mt-4">
                             <textarea x-ref="modalWhatsappText" readonly class="ds-input h-72 font-mono text-xs bg-surface-muted whitespace-pre leading-relaxed select-all">{{ $whatsAppMarkdown }}</textarea>
                         </div>

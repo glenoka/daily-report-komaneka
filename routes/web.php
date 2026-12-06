@@ -9,6 +9,7 @@ use App\Livewire\KonsumsiStaff\Index as KonsumsiStaffIndex;
 use App\Livewire\Reports\Index;
 use App\Livewire\Reports\Preview;
 use App\Livewire\Reports\Wizard;
+use App\Livewire\Settings\WhatsappSettings;
 use App\Livewire\Users\Index as UsersIndex;
 use App\Models\Hotel;
 use Illuminate\Support\Facades\Auth;
@@ -50,6 +51,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/hotels', HotelsIndex::class)->name('hotels.index');
     Route::get('/users', UsersIndex::class)->name('users.index');
+    Route::get('/settings/whatsapp', WhatsappSettings::class)->name('settings.whatsapp');
 
     Route::post('/logout', function () {
         Auth::logout();

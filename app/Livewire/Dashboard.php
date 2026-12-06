@@ -3,9 +3,11 @@
 namespace App\Livewire;
 
 use App\Actions\CreateDailyReport;
+use App\Models\AppSetting;
 use App\Models\DailyReport;
 use App\Models\GuestFollowUpEntry;
 use App\Models\Hotel;
+use App\Models\WhatsappRecipient;
 use App\Services\WhatsAppReportFormatterService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -107,9 +109,16 @@ class Dashboard extends Component
             ->orderBy('sort_order')
             ->get();
 
+        $waDirectSendEnabled = AppSetting::getBool('whatsapp_direct_send_enabled', true);
+        $waRecipients = $waDirectSendEnabled
+            ? WhatsappRecipient::query()->active()->forHotel($hotelId)->orderBy('name')->get()
+            : collect();
+
         return view('livewire.dashboard', [
             'recentReports' => $recentReports,
             'todayIssues'   => $todayIssues,
+            'waDirectSendEnabled' => $waDirectSendEnabled,
+            'waRecipients' => $waRecipients,
         ]);
     }
 }

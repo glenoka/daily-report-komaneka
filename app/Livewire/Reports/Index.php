@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Reports;
 
+use App\Models\AppSetting;
 use App\Models\DailyReport;
 use App\Models\Hotel;
+use App\Models\WhatsappRecipient;
 use Carbon\Carbon;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Livewire\Attributes\Layout;
@@ -206,12 +208,23 @@ class Index extends Component
         $draftsCount = (clone $metricsQuery)->where('status', 'draft')->count();
         $completedCount = (clone $metricsQuery)->where('status', 'completed')->count();
 
+        $waDirectSendEnabled = AppSetting::getBool('whatsapp_direct_send_enabled', true);
+        $waRecipients = $waDirectSendEnabled
+            ? WhatsappRecipient::query()
+                ->active()
+                ->when(! $user->isAdmin(), fn ($q) => $q->forHotel($userHotelId))
+                ->orderBy('name')
+                ->get()
+            : collect();
+
         return view('livewire.reports.index', [
             'reports' => $reports,
             'hotels' => $hotels,
             'totalReports' => $totalReports,
             'draftsCount' => $draftsCount,
             'completedCount' => $completedCount,
+            'waDirectSendEnabled' => $waDirectSendEnabled,
+            'waRecipients' => $waRecipients,
         ]);
     }
 }

@@ -338,8 +338,36 @@
 
     <!-- Room Table -->
     <div class="card-surface overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-100">
+        <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-ink">Room Notes</h2>
+            <div
+                x-data="{
+                    seconds: Number(localStorage.getItem('gfu_autosave_seconds') || 5),
+                    update(val) {
+                        const sec = Math.min(60, Math.max(1, Number(val) || 5));
+                        this.seconds = sec;
+                        localStorage.setItem('gfu_autosave_seconds', String(sec));
+                        window.__gfuAutoSaveMs = sec * 1000;
+                    }
+                }"
+                x-init="update(seconds)"
+                class="flex items-center gap-2 text-xs text-ink-muted"
+            >
+                <label for="gfuAutosaveSelect" class="font-medium">Autosave:</label>
+                <select
+                    id="gfuAutosaveSelect"
+                    x-model="seconds"
+                    @change="update($event.target.value)"
+                    class="ds-input h-7 py-0 px-2 text-xs w-auto"
+                    aria-label="Autosave delay"
+                >
+                    <option value="2">2 detik</option>
+                    <option value="5">5 detik</option>
+                    <option value="10">10 detik</option>
+                    <option value="15">15 detik</option>
+                    <option value="30">30 detik</option>
+                </select>
+            </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -430,7 +458,7 @@
                                         },
                                         onInput() {
                                             clearTimeout(this.timer);
-                                            this.timer = setTimeout(() => $wire.saveRoomNote({{ $entry->id }}, this.val), 1200);
+                                            this.timer = setTimeout(() => $wire.saveRoomNote({{ $entry->id }}, this.val), window.__gfuAutoSaveMs || 5000);
                                         }
                                     }"
                                     class="flex items-start gap-1"
@@ -552,7 +580,7 @@
                                         },
                                         onInput() {
                                             clearTimeout(this.timer);
-                                            this.timer = setTimeout(() => $wire.saveSpecialNote({{ $sn->id }}, this.val), 1200);
+                                            this.timer = setTimeout(() => $wire.saveSpecialNote({{ $sn->id }}, this.val), window.__gfuAutoSaveMs || 5000);
                                         }
                                     }"
                                     class="flex items-start gap-1"
