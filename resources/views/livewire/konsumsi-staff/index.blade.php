@@ -4,6 +4,7 @@
     data-occ="{{ $occ }}"
     data-ea="{{ $ea }}"
     data-ed="{{ $ed }}"
+    @konsumsi-rows-updated.window="clearTimeout(saveTimer); rows = $event.detail.rows; savedText = '';"
     x-data="{
         screenshotModal: false,
         clearModal: false,
@@ -96,8 +97,8 @@
             // OCC / EA / ED strip
             const stats = [
                 ['OCC (Occupancy): ', occ],
-                ['EA (Expected Arrival): ', ea],
-                ['ED (Expected Departure): ', ed]
+                ['EA (Check-ins): ', ea],
+                ['ED (Check-outs): ', ed]
             ];
             let sx = pad;
             ctx.textBaseline = 'middle';
@@ -234,6 +235,14 @@
                 <span x-text="savedText"></span>
             </span>
 
+            <label class="inline-flex items-center gap-1.5 text-xs text-ink-muted">
+                <span class="sr-only">Date</span>
+                <input type="date"
+                       wire:model.live="selectedDate"
+                       aria-label="Consumption date"
+                       class="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink focus:border-accent focus:outline-none">
+            </label>
+
             <button type="button"
                     @click="copyScreenshot()"
                     class="btn btn--primary btn--sm cursor-pointer">
@@ -264,18 +273,18 @@
         </div>
     </div>
 
-    <!-- Simple Forecast Summary (no card, read-only from Forecast for Tomorrow) -->
+    <!-- Simple Overview Summary (no card, read-only from Today's Overview) -->
     <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs">
         <div class="flex items-baseline gap-1.5">
             <span class="font-semibold uppercase tracking-wider text-ink-muted">OCC <span class="font-normal normal-case">(Occupancy)</span>:</span>
             <span class="font-bold text-ink tabular-nums">{{ $occ }}</span>
         </div>
         <div class="flex items-baseline gap-1.5">
-            <span class="font-semibold uppercase tracking-wider text-ink-muted">EA <span class="font-normal normal-case">(Expected Arrival)</span>:</span>
+            <span class="font-semibold uppercase tracking-wider text-ink-muted">EA <span class="font-normal normal-case">(Check-ins)</span>:</span>
             <span class="font-bold text-ink tabular-nums">{{ $ea }}</span>
         </div>
         <div class="flex items-baseline gap-1.5">
-            <span class="font-semibold uppercase tracking-wider text-ink-muted">ED <span class="font-normal normal-case">(Expected Departure)</span>:</span>
+            <span class="font-semibold uppercase tracking-wider text-ink-muted">ED <span class="font-normal normal-case">(Check-outs)</span>:</span>
             <span class="font-bold text-ink tabular-nums">{{ $ed }}</span>
         </div>
     </div>

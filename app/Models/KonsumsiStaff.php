@@ -11,6 +11,7 @@ class KonsumsiStaff extends Model
 
     protected $fillable = [
         'hotel_id',
+        'report_date',
         'rows',
         'updated_by',
     ];
@@ -18,7 +19,8 @@ class KonsumsiStaff extends Model
     protected function casts(): array
     {
         return [
-            'rows' => 'array',
+            'report_date' => 'date',
+            'rows'        => 'array',
         ];
     }
 

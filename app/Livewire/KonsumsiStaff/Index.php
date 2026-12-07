@@ -18,35 +18,61 @@ class Index extends Component
     /** @var array<int, array{name: string, values: array<int, string>}> */
     public array $rows = [];
 
+    public string $selectedDate = '';
+
     public string $lastSavedMessage = '';
 
     public function mount(): void
     {
         abort_unless(auth()->user()?->canAccessMenu('konsumsi_staff'), 403);
 
+        $this->selectedDate = Carbon::today()->toDateString();
+        $this->loadRowsForDate();
+    }
+
+    public function updatedSelectedDate(string $value): void
+    {
+        $this->selectedDate = $this->normalizeDate($value);
+        $this->loadRowsForDate();
+        $this->dispatch('konsumsi-rows-updated', rows: $this->rows);
+    }
+
+    protected function loadRowsForDate(): void
+    {
         $hotel = $this->resolveHotel();
         if ($hotel) {
-            $sheet = KonsumsiStaff::firstOrCreate(
-                ['hotel_id' => $hotel->id],
-                [
-                    'rows'       => KonsumsiStaff::defaultRows(),
-                    'updated_by' => auth()->id(),
-                ]
-            );
+            $sheet = KonsumsiStaff::where('hotel_id', $hotel->id)
+                ->whereDate('report_date', $this->selectedDate)
+                ->first();
 
-            $this->rows = !empty($sheet->rows) ? $sheet->rows : KonsumsiStaff::defaultRows();
+            $this->rows = !empty($sheet?->rows) ? $sheet->rows : KonsumsiStaff::defaultRows();
         } else {
             $this->rows = KonsumsiStaff::defaultRows();
         }
     }
 
+    protected function normalizeDate(?string $value): string
+    {
+        try {
+            if ($value !== null && trim($value) !== '') {
+                return Carbon::parse($value)->toDateString();
+            }
+        } catch (\Throwable) {
+            // Fall back to today on invalid date input.
+        }
+
+        return Carbon::today()->toDateString();
+    }
+
     #[Renderless]
-    public function saveRows(array $rows): void
+    public function saveRows(array $rows, ?string $date = null): void
     {
         $hotel = $this->resolveHotel();
         if (!$hotel) {
             return;
         }
+
+        $targetDate = $this->normalizeDate($date ?? $this->selectedDate);
 
         $sanitized = [];
         foreach ($rows as $row) {
@@ -65,7 +91,10 @@ class Index extends Component
         $this->rows = $sanitized;
 
         KonsumsiStaff::updateOrCreate(
-            ['hotel_id' => $hotel->id],
+            [
+                'hotel_id'    => $hotel->id,
+                'report_date' => $targetDate,
+            ],
             [
                 'rows'       => $sanitized,
                 'updated_by' => auth()->id(),
@@ -83,10 +112,7 @@ class Index extends Component
     public function render()
     {
         $hotel = $this->resolveHotel();
-
-        $isAfterFivePm      = now()->hour >= 17;
-        $displayDate        = $isAfterFivePm ? Carbon::tomorrow() : Carbon::today();
-        $forecastReportDate = $isAfterFivePm ? Carbon::today() : Carbon::yesterday();
+        $date = Carbon::parse($this->normalizeDate($this->selectedDate));
 
         $occ = '-';
         $ea  = '-';
@@ -94,33 +120,33 @@ class Index extends Component
 
         if ($hotel) {
             $report = DailyReport::where('hotel_id', $hotel->id)
-                ->whereDate('report_date', $forecastReportDate)
+                ->whereDate('report_date', $date->toDateString())
                 ->with('sections')
                 ->first();
 
             if ($report) {
-                $forecastSection = $report->sections
-                    ->firstWhere('section_key', 'forecast_tomorrow');
+                $overviewSection = $report->sections
+                    ->firstWhere('section_key', 'todays_overview');
 
-                $data = is_array($forecastSection?->data) ? $forecastSection->data : [];
+                $data = is_array($overviewSection?->data) ? $overviewSection->data : [];
 
-                if (isset($data['projected_occupancy']) && $data['projected_occupancy'] !== '' && $data['projected_occupancy'] !== null) {
-                    $occ = number_format((float) $data['projected_occupancy'], 2, '.', '') . '%';
+                if (isset($data['occupancy']) && $data['occupancy'] !== '' && $data['occupancy'] !== null) {
+                    $occ = number_format((float) $data['occupancy'], 2, '.', '') . '%';
                 }
 
-                if (isset($data['expected_check_ins']) && $data['expected_check_ins'] !== '' && $data['expected_check_ins'] !== null) {
-                    $ea = (string) ((int) $data['expected_check_ins']);
+                if (isset($data['check_ins']) && $data['check_ins'] !== '' && $data['check_ins'] !== null) {
+                    $ea = (string) ((int) $data['check_ins']);
                 }
 
-                if (isset($data['expected_check_outs']) && $data['expected_check_outs'] !== '' && $data['expected_check_outs'] !== null) {
-                    $ed = (string) ((int) $data['expected_check_outs']);
+                if (isset($data['check_outs']) && $data['check_outs'] !== '' && $data['check_outs'] !== null) {
+                    $ed = (string) ((int) $data['check_outs']);
                 }
             }
         }
 
         return view('livewire.konsumsi-staff.index', [
             'hotelName'   => $hotel?->name ?? 'Komaneka at Bisma',
-            'displayDate' => $displayDate->format('l, d F Y'),
+            'displayDate' => $date->format('l, d F Y'),
             'occ'         => $occ,
             'ea'          => $ea,
             'ed'          => $ed,
