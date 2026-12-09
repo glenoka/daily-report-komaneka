@@ -43,17 +43,35 @@ class Index extends Component
     {
         abort_unless(auth()->user()?->canAccessMenu('guest_follow_up'), 403);
 
-        $this->selectedDate = now()->toDateString();
+        $this->selectedDate = $this->resolveValidDate(request()->query('date'));
+        if (session()->has('copied_message')) {
+            $this->lastSavedMessage = (string) session('copied_message');
+        }
         $this->loadSheet();
     }
 
     public function updatedSelectedDate(): void
     {
-        if (empty($this->selectedDate)) {
-            $this->selectedDate = now()->toDateString();
+        $this->selectedDate = $this->resolveValidDate($this->selectedDate);
+        $this->redirect(route('guest-follow-up.index', ['date' => $this->selectedDate]));
+    }
+
+    protected function resolveValidDate(?string $date): string
+    {
+        if (empty($date)) {
+            return now()->toDateString();
         }
-        $this->lastSavedMessage = '';
-        $this->loadSheet();
+
+        try {
+            $parsed = Carbon::createFromFormat('Y-m-d', $date);
+            if ($parsed && $parsed->format('Y-m-d') === $date) {
+                return $date;
+            }
+        } catch (\Throwable) {
+            // Fallback to today when query/input date is invalid.
+        }
+
+        return now()->toDateString();
     }
 
     protected function resolveHotel(): Hotel
@@ -585,9 +603,12 @@ class Index extends Component
         }
 
         $modeLabel = $mode === 'overwrite' ? 'Overwrite' : 'Fill Empty';
-        $this->lastSavedMessage = $copied > 0
+        $message = $copied > 0
             ? "Copied {$copied} items from {$prevDate} ({$modeLabel})."
             : "Nothing new to copy from {$prevDate} ({$modeLabel}).";
+
+        session()->flash('copied_message', $message);
+        $this->redirect(route('guest-follow-up.index', ['date' => $this->selectedDate]));
     }
 
     protected function recordHistory(
