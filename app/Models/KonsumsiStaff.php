@@ -12,6 +12,9 @@ class KonsumsiStaff extends Model
     protected $fillable = [
         'hotel_id',
         'report_date',
+        'occ',
+        'ea',
+        'ed',
         'rows',
         'updated_by',
     ];
@@ -20,6 +23,9 @@ class KonsumsiStaff extends Model
     {
         return [
             'report_date' => 'date',
+            'occ'         => 'float',
+            'ea'          => 'integer',
+            'ed'          => 'integer',
             'rows'        => 'array',
         ];
     }

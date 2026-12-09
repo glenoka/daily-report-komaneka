@@ -26,7 +26,8 @@ class Index extends Component
     {
         abort_unless(auth()->user()?->canAccessMenu('konsumsi_staff'), 403);
 
-        $this->selectedDate = Carbon::today()->toDateString();
+        // The kitchen list is always prepared for the next day.
+        $this->selectedDate = Carbon::tomorrow()->toDateString();
         $this->loadRowsForDate();
     }
 
@@ -40,15 +41,20 @@ class Index extends Component
     protected function loadRowsForDate(): void
     {
         $hotel = $this->resolveHotel();
-        if ($hotel) {
-            $sheet = KonsumsiStaff::where('hotel_id', $hotel->id)
-                ->whereDate('report_date', $this->selectedDate)
-                ->first();
+        $sheet = $hotel ? $this->findSheet($hotel, $this->selectedDate) : null;
 
-            $this->rows = !empty($sheet?->rows) ? $sheet->rows : KonsumsiStaff::defaultRows();
-        } else {
-            $this->rows = KonsumsiStaff::defaultRows();
+        $this->rows = !empty($sheet?->rows) ? $sheet->rows : KonsumsiStaff::defaultRows();
+
+        if ($hotel) {
+            $this->snapshotForecastStats($hotel, $this->selectedDate, $sheet);
         }
+    }
+
+    protected function findSheet(Hotel $hotel, string $date): ?KonsumsiStaff
+    {
+        return KonsumsiStaff::where('hotel_id', $hotel->id)
+            ->whereDate('report_date', $date)
+            ->first();
     }
 
     protected function normalizeDate(?string $value): string
@@ -58,10 +64,10 @@ class Index extends Component
                 return Carbon::parse($value)->toDateString();
             }
         } catch (\Throwable) {
-            // Fall back to today on invalid date input.
+            // Fall back to tomorrow on invalid date input.
         }
 
-        return Carbon::today()->toDateString();
+        return Carbon::tomorrow()->toDateString();
     }
 
     #[Renderless]
@@ -90,7 +96,7 @@ class Index extends Component
 
         $this->rows = $sanitized;
 
-        KonsumsiStaff::updateOrCreate(
+        $sheet = KonsumsiStaff::updateOrCreate(
             [
                 'hotel_id'    => $hotel->id,
                 'report_date' => $targetDate,
@@ -100,6 +106,8 @@ class Index extends Component
                 'updated_by' => auth()->id(),
             ]
         );
+
+        $this->snapshotForecastStats($hotel, $targetDate, $sheet);
     }
 
     protected function resolveHotel(): ?Hotel
@@ -112,44 +120,123 @@ class Index extends Component
     public function render()
     {
         $hotel = $this->resolveHotel();
-        $date = Carbon::parse($this->normalizeDate($this->selectedDate));
-
-        $occ = '-';
-        $ea  = '-';
-        $ed  = '-';
-
-        if ($hotel) {
-            $report = DailyReport::where('hotel_id', $hotel->id)
-                ->whereDate('report_date', $date->toDateString())
-                ->with('sections')
-                ->first();
-
-            if ($report) {
-                $overviewSection = $report->sections
-                    ->firstWhere('section_key', 'todays_overview');
-
-                $data = is_array($overviewSection?->data) ? $overviewSection->data : [];
-
-                if (isset($data['occupancy']) && $data['occupancy'] !== '' && $data['occupancy'] !== null) {
-                    $occ = number_format((float) $data['occupancy'], 2, '.', '') . '%';
-                }
-
-                if (isset($data['check_ins']) && $data['check_ins'] !== '' && $data['check_ins'] !== null) {
-                    $ea = (string) ((int) $data['check_ins']);
-                }
-
-                if (isset($data['check_outs']) && $data['check_outs'] !== '' && $data['check_outs'] !== null) {
-                    $ed = (string) ((int) $data['check_outs']);
-                }
-            }
-        }
+        $date  = Carbon::parse($this->normalizeDate($this->selectedDate));
+        $stats = $this->statsForDate($hotel, $date);
 
         return view('livewire.konsumsi-staff.index', [
             'hotelName'   => $hotel?->name ?? 'Komaneka at Bisma',
             'displayDate' => $date->format('l, d F Y'),
-            'occ'         => $occ,
-            'ea'          => $ea,
-            'ed'          => $ed,
+            'occ'         => $stats['occ'] !== null ? number_format($stats['occ'], 2, '.', '') . '%' : '-',
+            'ea'          => $stats['ea'] !== null ? (string) $stats['ea'] : '-',
+            'ed'          => $stats['ed'] !== null ? (string) $stats['ed'] : '-',
         ]);
+    }
+
+    /**
+     * OCC / EA / ED for the selected consumption date.
+     *
+     * Stored snapshot wins, so backdated lists keep working even after the
+     * source report is gone. Otherwise fall back to the "Forecast for
+     * Tomorrow" section of the previous day's report.
+     *
+     * @return array{occ: float|null, ea: int|null, ed: int|null}
+     */
+    protected function statsForDate(?Hotel $hotel, Carbon $date): array
+    {
+        $empty = ['occ' => null, 'ea' => null, 'ed' => null];
+
+        if (!$hotel) {
+            return $empty;
+        }
+
+        $sheet = $this->findSheet($hotel, $date->toDateString());
+
+        if ($sheet && $this->hasStoredStats($sheet)) {
+            return [
+                'occ' => (float) $sheet->occ,
+                'ea'  => (int) $sheet->ea,
+                'ed'  => (int) $sheet->ed,
+            ];
+        }
+
+        return $this->forecastStats($hotel, $date->copy()->subDay());
+    }
+
+    /**
+     * Persist the forecast snapshot for a consumption date once it exists.
+     *
+     * Only missing columns are filled so a snapshot is never rewritten by a
+     * later change to the source report.
+     */
+    protected function snapshotForecastStats(Hotel $hotel, string $date, ?KonsumsiStaff $sheet = null): void
+    {
+        $sheet ??= $this->findSheet($hotel, $date);
+
+        if ($sheet && $this->hasStoredStats($sheet)) {
+            return;
+        }
+
+        $stats = $this->forecastStats($hotel, Carbon::parse($date)->subDay());
+
+        $updates = [];
+        foreach (['occ', 'ea', 'ed'] as $key) {
+            if ($stats[$key] !== null && $sheet?->{$key} === null) {
+                $updates[$key] = $stats[$key];
+            }
+        }
+
+        if (empty($updates)) {
+            return;
+        }
+
+        if ($sheet === null) {
+            $updates['rows']       = $this->rows ?: KonsumsiStaff::defaultRows();
+            $updates['updated_by'] = auth()->id();
+        }
+
+        KonsumsiStaff::updateOrCreate(
+            [
+                'hotel_id'    => $hotel->id,
+                'report_date' => $date,
+            ],
+            $updates
+        );
+    }
+
+    protected function hasStoredStats(KonsumsiStaff $sheet): bool
+    {
+        return $sheet->occ !== null && $sheet->ea !== null && $sheet->ed !== null;
+    }
+
+    /**
+     * Read "Forecast for Tomorrow" from the report prepared on $reportDate.
+     *
+     * @return array{occ: float|null, ea: int|null, ed: int|null}
+     */
+    protected function forecastStats(Hotel $hotel, Carbon $reportDate): array
+    {
+        $stats = ['occ' => null, 'ea' => null, 'ed' => null];
+
+        $report = DailyReport::where('hotel_id', $hotel->id)
+            ->whereDate('report_date', $reportDate->toDateString())
+            ->with('sections')
+            ->first();
+
+        $section = $report?->sections->firstWhere('section_key', 'forecast_tomorrow');
+        $data    = is_array($section?->data) ? $section->data : [];
+
+        if (isset($data['projected_occupancy']) && $data['projected_occupancy'] !== '' && $data['projected_occupancy'] !== null) {
+            $stats['occ'] = round((float) $data['projected_occupancy'], 2);
+        }
+
+        if (isset($data['expected_check_ins']) && $data['expected_check_ins'] !== '' && $data['expected_check_ins'] !== null) {
+            $stats['ea'] = (int) $data['expected_check_ins'];
+        }
+
+        if (isset($data['expected_check_outs']) && $data['expected_check_outs'] !== '' && $data['expected_check_outs'] !== null) {
+            $stats['ed'] = (int) $data['expected_check_outs'];
+        }
+
+        return $stats;
     }
 }

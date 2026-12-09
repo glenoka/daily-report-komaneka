@@ -17,6 +17,13 @@ class KonsumsiStaffTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
+    }
+
     private function createHotelAndAdmin(): array
     {
         $hotel = Hotel::create([
@@ -36,53 +43,56 @@ class KonsumsiStaffTest extends TestCase
         return [$hotel, $user];
     }
 
-    public function test_konsumsi_staff_records_per_day_and_starts_empty_on_new_date(): void
+    public function test_konsumsi_staff_defaults_to_tomorrow_and_keeps_rows_per_day(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-12-09 10:00:00'));
+
         [$hotel, $user] = $this->createHotelAndAdmin();
 
-        $today    = Carbon::today()->toDateString();
-        $tomorrow = Carbon::tomorrow()->toDateString();
+        $tomorrow  = '2026-12-10';
+        $otherDate = '2026-12-12';
 
         $customRows = KonsumsiStaff::defaultRows();
         $customRows[0]['values'] = ['5', '1', '4', '0', '2'];
 
         $component = Livewire::actingAs($user)
             ->test(Index::class)
-            ->assertSet('selectedDate', $today);
+            ->assertSet('selectedDate', $tomorrow);
 
-        // Initially empty for today
+        // A new day starts with an empty sheet.
         $this->assertSame(['', '', '', '', ''], $component->get('rows')[0]['values']);
 
-        // Save rows for today
         $component->call('saveRows', $customRows);
 
         $this->assertDatabaseHas('konsumsi_staff', [
             'hotel_id'    => $hotel->id,
-            'report_date' => $today . ' 00:00:00',
+            'report_date' => $tomorrow . ' 00:00:00',
         ]);
 
-        // Switching to tomorrow starts empty
-        $component->set('selectedDate', $tomorrow)
+        // Another date starts empty...
+        $component->set('selectedDate', $otherDate)
             ->assertDispatched('konsumsi-rows-updated');
         $this->assertSame(['', '', '', '', ''], $component->get('rows')[0]['values']);
 
-        // Switching back to today restores today's saved rows
-        $component->set('selectedDate', $today);
+        // ...and switching back restores the saved rows.
+        $component->set('selectedDate', $tomorrow);
         $this->assertSame(['5', '1', '4', '0', '2'], $component->get('rows')[0]['values']);
     }
 
-    public function test_occ_ea_and_ed_are_read_from_todays_overview_for_selected_date(): void
+    public function test_occ_ea_ed_snapshot_is_taken_from_previous_day_forecast_and_persisted(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-12-09 20:00:00'));
+
         [$hotel, $user] = $this->createHotelAndAdmin();
-        $today = Carbon::today()->toDateString();
 
         $report = DailyReport::create([
             'hotel_id'    => $hotel->id,
             'created_by'  => $user->id,
-            'report_date' => $today,
+            'report_date' => '2026-12-09',
             'status'      => 'finalized',
         ]);
 
+        // Today's actual figures must be ignored: the kitchen list uses the forecast.
         ReportSection::create([
             'daily_report_id' => $report->id,
             'tab_key'         => 'general_information',
@@ -90,19 +100,94 @@ class KonsumsiStaffTest extends TestCase
             'title'           => "Today's Overview",
             'sort_order'      => 1,
             'data'            => [
-                'occupancy'  => 75.5,
-                'check_ins'  => 12,
-                'check_outs' => 8,
+                'occupancy'  => 55.5,
+                'check_ins'  => 3,
+                'check_outs' => 4,
             ],
         ]);
 
-        // Also create forecast_tomorrow with different values to ensure todays_overview is used
         ReportSection::create([
             'daily_report_id' => $report->id,
             'tab_key'         => 'general_information',
             'section_key'     => 'forecast_tomorrow',
             'title'           => 'Forecast for Tomorrow',
             'sort_order'      => 2,
+            'data'            => [
+                'projected_occupancy' => 82.25,
+                'expected_check_ins'  => 14,
+                'expected_check_outs' => 9,
+            ],
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(Index::class)
+            ->assertSet('selectedDate', '2026-12-10')
+            ->assertViewHas('occ', '82.25%')
+            ->assertViewHas('ea', '14')
+            ->assertViewHas('ed', '9');
+
+        // The forecast is snapshotted onto the consumption row itself.
+        $this->assertDatabaseHas('konsumsi_staff', [
+            'hotel_id'    => $hotel->id,
+            'report_date' => '2026-12-10 00:00:00',
+            'occ'         => 82.25,
+            'ea'          => 14,
+            'ed'          => 9,
+        ]);
+    }
+
+    public function test_backdated_list_reads_stored_snapshot_without_any_report(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-09 10:00:00'));
+
+        [$hotel, $user] = $this->createHotelAndAdmin();
+
+        KonsumsiStaff::create([
+            'hotel_id'    => $hotel->id,
+            'report_date' => '2026-12-01',
+            'occ'         => 40.5,
+            'ea'          => 3,
+            'ed'          => 2,
+            'rows'        => KonsumsiStaff::defaultRows(),
+        ]);
+
+        // No DailyReport exists for 2026-11-30, yet the backdate still shows figures.
+        Livewire::actingAs($user)
+            ->test(Index::class)
+            ->set('selectedDate', '2026-12-01')
+            ->assertViewHas('occ', '40.50%')
+            ->assertViewHas('ea', '3')
+            ->assertViewHas('ed', '2');
+    }
+
+    public function test_stored_snapshot_wins_over_later_report_changes(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-09 10:00:00'));
+
+        [$hotel, $user] = $this->createHotelAndAdmin();
+
+        KonsumsiStaff::create([
+            'hotel_id'    => $hotel->id,
+            'report_date' => '2026-12-10',
+            'occ'         => 40.5,
+            'ea'          => 3,
+            'ed'          => 2,
+            'rows'        => KonsumsiStaff::defaultRows(),
+        ]);
+
+        $report = DailyReport::create([
+            'hotel_id'    => $hotel->id,
+            'created_by'  => $user->id,
+            'report_date' => '2026-12-09',
+            'status'      => 'finalized',
+        ]);
+
+        ReportSection::create([
+            'daily_report_id' => $report->id,
+            'tab_key'         => 'general_information',
+            'section_key'     => 'forecast_tomorrow',
+            'title'           => 'Forecast for Tomorrow',
+            'sort_order'      => 1,
             'data'            => [
                 'projected_occupancy' => 99.0,
                 'expected_check_ins'  => 99,
@@ -112,8 +197,15 @@ class KonsumsiStaffTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(Index::class)
-            ->assertViewHas('occ', '75.50%')
-            ->assertViewHas('ea', '12')
-            ->assertViewHas('ed', '8');
+            ->assertViewHas('occ', '40.50%')
+            ->assertViewHas('ea', '3')
+            ->assertViewHas('ed', '2');
+
+        $this->assertDatabaseHas('konsumsi_staff', [
+            'report_date' => '2026-12-10 00:00:00',
+            'occ'         => 40.5,
+            'ea'          => 3,
+            'ed'          => 2,
+        ]);
     }
 }

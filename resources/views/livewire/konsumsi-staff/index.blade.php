@@ -28,8 +28,9 @@
         },
         scheduleSave() {
             clearTimeout(this.saveTimer);
+            const date = $wire.selectedDate;
             this.saveTimer = setTimeout(async () => {
-                await $wire.saveRows(JSON.parse(JSON.stringify(this.rows)));
+                await $wire.saveRows(JSON.parse(JSON.stringify(this.rows)), date);
                 const d = new Date();
                 this.savedText = 'Saved ' + d.toTimeString().slice(0, 8);
             }, 600);
@@ -206,12 +207,13 @@
         },
         async clearTable() {
             clearTimeout(this.saveTimer);
+            const date = $wire.selectedDate;
             this.rows = this.rows.map((row) => ({
                 name: row.name,
                 values: ['', '', '', '', '']
             }));
             this.clearModal = false;
-            await $wire.saveRows(JSON.parse(JSON.stringify(this.rows)));
+            await $wire.saveRows(JSON.parse(JSON.stringify(this.rows)), date);
             const d = new Date();
             this.savedText = 'Cleared ' + d.toTimeString().slice(0, 8);
         }
@@ -273,7 +275,7 @@
         </div>
     </div>
 
-    <!-- Simple Overview Summary (no card, read-only from Today's Overview) -->
+    <!-- OCC / EA / ED snapshot (Forecast for Tomorrow captured from the previous day's report) -->
     <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs">
         <div class="flex items-baseline gap-1.5">
             <span class="font-semibold uppercase tracking-wider text-ink-muted">OCC <span class="font-normal normal-case">(Occupancy)</span>:</span>
