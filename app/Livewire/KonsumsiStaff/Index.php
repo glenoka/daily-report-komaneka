@@ -123,27 +123,34 @@ class Index extends Component
         $date  = Carbon::parse($this->normalizeDate($this->selectedDate));
         $stats = $this->statsForDate($hotel, $date);
 
+        $occPercent = $stats['occ'] !== null ? number_format($stats['occ'], 2, '.', '') . '%' : '-';
+        $occRooms = ($stats['rooms_projected'] ?? null) !== null ? (int) $stats['rooms_projected'] . ' Rooms' : '-';
+
         return view('livewire.konsumsi-staff.index', [
             'hotelName'   => $hotel?->name ?? 'Komaneka at Bisma',
             'displayDate' => $date->format('l, d F Y'),
-            'occ'         => $stats['occ'] !== null ? number_format($stats['occ'], 2, '.', '') . '%' : '-',
+            // e.g. "34.00% (25 Rooms)" — rooms taken from Forecast for Tomorrow > Rooms Projected.
+            'occ'         => $occRooms !== '-' ? "{$occPercent} ({$occRooms})" : $occPercent,
+            'occRooms'    => $occRooms,
+            'roomsProjected' => $occRooms,
             'ea'          => $stats['ea'] !== null ? (string) $stats['ea'] : '-',
             'ed'          => $stats['ed'] !== null ? (string) $stats['ed'] : '-',
         ]);
     }
 
     /**
-     * OCC / EA / ED for the selected consumption date.
+     * OCC / Rooms Projected / EA / ED for the selected consumption date.
      *
      * Stored snapshot wins, so backdated lists keep working even after the
      * source report is gone. Otherwise fall back to the "Forecast for
-     * Tomorrow" section of the previous day's report.
+     * Tomorrow" section of the previous day's report. Legacy snapshots
+     * without rooms_projected fall back to the forecast for that one field.
      *
-     * @return array{occ: float|null, ea: int|null, ed: int|null}
+     * @return array{occ: float|null, rooms_projected: int|null, ea: int|null, ed: int|null}
      */
     protected function statsForDate(?Hotel $hotel, Carbon $date): array
     {
-        $empty = ['occ' => null, 'ea' => null, 'ed' => null];
+        $empty = ['occ' => null, 'rooms_projected' => null, 'ea' => null, 'ed' => null];
 
         if (!$hotel) {
             return $empty;
@@ -154,6 +161,9 @@ class Index extends Component
         if ($sheet && $this->hasStoredStats($sheet)) {
             return [
                 'occ' => (float) $sheet->occ,
+                'rooms_projected' => $sheet->rooms_projected !== null
+                    ? (int) $sheet->rooms_projected
+                    : $this->forecastStats($hotel, $date->copy()->subDay())['rooms_projected'],
                 'ea'  => (int) $sheet->ea,
                 'ed'  => (int) $sheet->ed,
             ];
@@ -172,14 +182,14 @@ class Index extends Component
     {
         $sheet ??= $this->findSheet($hotel, $date);
 
-        if ($sheet && $this->hasStoredStats($sheet)) {
+        if ($sheet && $this->hasStoredStats($sheet) && $sheet->rooms_projected !== null) {
             return;
         }
 
         $stats = $this->forecastStats($hotel, Carbon::parse($date)->subDay());
 
         $updates = [];
-        foreach (['occ', 'ea', 'ed'] as $key) {
+        foreach (['occ', 'rooms_projected', 'ea', 'ed'] as $key) {
             if ($stats[$key] !== null && $sheet?->{$key} === null) {
                 $updates[$key] = $stats[$key];
             }
@@ -211,11 +221,11 @@ class Index extends Component
     /**
      * Read "Forecast for Tomorrow" from the report prepared on $reportDate.
      *
-     * @return array{occ: float|null, ea: int|null, ed: int|null}
+     * @return array{occ: float|null, rooms_projected: int|null, ea: int|null, ed: int|null}
      */
     protected function forecastStats(Hotel $hotel, Carbon $reportDate): array
     {
-        $stats = ['occ' => null, 'ea' => null, 'ed' => null];
+        $stats = ['occ' => null, 'rooms_projected' => null, 'ea' => null, 'ed' => null];
 
         $report = DailyReport::where('hotel_id', $hotel->id)
             ->whereDate('report_date', $reportDate->toDateString())
@@ -227,6 +237,16 @@ class Index extends Component
 
         if (isset($data['projected_occupancy']) && $data['projected_occupancy'] !== '' && $data['projected_occupancy'] !== null) {
             $stats['occ'] = round((float) $data['projected_occupancy'], 2);
+        }
+
+        if (isset($data['rooms_projected']) && $data['rooms_projected'] !== '' && $data['rooms_projected'] !== null) {
+            $stats['rooms_projected'] = (int) $data['rooms_projected'];
+        }
+
+        // Legacy reports may only carry the formatted "Rooms Projected: 12 Rooms" line.
+        if ($stats['rooms_projected'] === null && !empty($section?->content)
+            && preg_match('/Rooms Projected:\s*(\d+)/i', (string) $section->content, $matches)) {
+            $stats['rooms_projected'] = (int) $matches[1];
         }
 
         if (isset($data['expected_check_ins']) && $data['expected_check_ins'] !== '' && $data['expected_check_ins'] !== null) {

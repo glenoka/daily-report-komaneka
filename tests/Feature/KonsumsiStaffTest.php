@@ -114,6 +114,7 @@ class KonsumsiStaffTest extends TestCase
             'sort_order'      => 2,
             'data'            => [
                 'projected_occupancy' => 82.25,
+                'rooms_projected'     => 25,
                 'expected_check_ins'  => 14,
                 'expected_check_outs' => 9,
             ],
@@ -122,15 +123,19 @@ class KonsumsiStaffTest extends TestCase
         Livewire::actingAs($user)
             ->test(Index::class)
             ->assertSet('selectedDate', '2026-12-10')
-            ->assertViewHas('occ', '82.25%')
+            ->assertViewHas('occ', '82.25% (25 Rooms)')
+            ->assertViewHas('occRooms', '25 Rooms')
+            ->assertViewHas('roomsProjected', '25 Rooms')
             ->assertViewHas('ea', '14')
-            ->assertViewHas('ed', '9');
+            ->assertViewHas('ed', '9')
+            ->assertSee('82.25% (25 Rooms)', false);
 
         // The forecast is snapshotted onto the consumption row itself.
         $this->assertDatabaseHas('konsumsi_staff', [
             'hotel_id'    => $hotel->id,
             'report_date' => '2026-12-10 00:00:00',
             'occ'         => 82.25,
+            'rooms_projected' => 25,
             'ea'          => 14,
             'ed'          => 9,
         ]);
@@ -146,6 +151,7 @@ class KonsumsiStaffTest extends TestCase
             'hotel_id'    => $hotel->id,
             'report_date' => '2026-12-01',
             'occ'         => 40.5,
+            'rooms_projected' => 7,
             'ea'          => 3,
             'ed'          => 2,
             'rows'        => KonsumsiStaff::defaultRows(),
@@ -155,7 +161,8 @@ class KonsumsiStaffTest extends TestCase
         Livewire::actingAs($user)
             ->test(Index::class)
             ->set('selectedDate', '2026-12-01')
-            ->assertViewHas('occ', '40.50%')
+            ->assertViewHas('occ', '40.50% (7 Rooms)')
+            ->assertViewHas('occRooms', '7 Rooms')
             ->assertViewHas('ea', '3')
             ->assertViewHas('ed', '2');
     }
@@ -170,6 +177,7 @@ class KonsumsiStaffTest extends TestCase
             'hotel_id'    => $hotel->id,
             'report_date' => '2026-12-10',
             'occ'         => 40.5,
+            'rooms_projected' => 3,
             'ea'          => 3,
             'ed'          => 2,
             'rows'        => KonsumsiStaff::defaultRows(),
@@ -190,6 +198,7 @@ class KonsumsiStaffTest extends TestCase
             'sort_order'      => 1,
             'data'            => [
                 'projected_occupancy' => 99.0,
+                'rooms_projected'     => 99,
                 'expected_check_ins'  => 99,
                 'expected_check_outs' => 99,
             ],
@@ -197,15 +206,56 @@ class KonsumsiStaffTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(Index::class)
-            ->assertViewHas('occ', '40.50%')
+            ->assertViewHas('occ', '40.50% (3 Rooms)')
+            ->assertViewHas('occRooms', '3 Rooms')
             ->assertViewHas('ea', '3')
             ->assertViewHas('ed', '2');
 
         $this->assertDatabaseHas('konsumsi_staff', [
             'report_date' => '2026-12-10 00:00:00',
             'occ'         => 40.5,
+            'rooms_projected' => 3,
             'ea'          => 3,
             'ed'          => 2,
+        ]);
+    }
+
+    public function test_rooms_projected_is_read_from_formatted_forecast_content_when_data_missing(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-09 20:00:00'));
+
+        [$hotel, $user] = $this->createHotelAndAdmin();
+
+        $report = DailyReport::create([
+            'hotel_id'    => $hotel->id,
+            'created_by'  => $user->id,
+            'report_date' => '2026-12-09',
+            'status'      => 'finalized',
+        ]);
+
+        ReportSection::create([
+            'daily_report_id' => $report->id,
+            'tab_key'         => 'general_information',
+            'section_key'     => 'forecast_tomorrow',
+            'title'           => 'Forecast for Tomorrow',
+            'sort_order'      => 1,
+            'content'         => "Projected Occupancy: 34.00%\nRooms Projected: 18 Rooms",
+            'data'            => [
+                'projected_occupancy' => 34.0,
+                'expected_check_ins'  => 5,
+                'expected_check_outs' => 2,
+            ],
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(Index::class)
+            ->assertViewHas('occ', '34.00% (18 Rooms)')
+            ->assertViewHas('occRooms', '18 Rooms');
+
+        $this->assertDatabaseHas('konsumsi_staff', [
+            'report_date'     => '2026-12-10 00:00:00',
+            'occ'             => 34.0,
+            'rooms_projected' => 18,
         ]);
     }
 }

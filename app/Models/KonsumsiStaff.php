@@ -13,6 +13,7 @@ class KonsumsiStaff extends Model
         'hotel_id',
         'report_date',
         'occ',
+        'rooms_projected',
         'ea',
         'ed',
         'rows',
@@ -24,6 +25,7 @@ class KonsumsiStaff extends Model
         return [
             'report_date' => 'date',
             'occ'         => 'float',
+            'rooms_projected' => 'integer',
             'ea'          => 'integer',
             'ed'          => 'integer',
             'rows'        => 'array',
