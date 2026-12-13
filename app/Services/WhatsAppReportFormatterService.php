@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\DailyReport;
-use Carbon\Carbon;
 
 class WhatsAppReportFormatterService
 {
@@ -27,7 +26,6 @@ class WhatsAppReportFormatterService
     public function format(DailyReport $report): string
     {
         $previewData = $this->previewService->buildPreviewData($report);
-        $dateFormatted = Carbon::parse($report->report_date)->format('d F Y');
 
         $headerText = trim((string) ($previewData['header_text'] ?? ''));
 
@@ -39,8 +37,6 @@ class WhatsAppReportFormatterService
             $lines[] = "";
             $lines[] = $previewData['intro'];
         }
-        $lines[] = "";
-        $lines[] = "*DAILY REPORT — " . strtoupper($dateFormatted) . "*";
 
         foreach ($previewData['tabs'] as $tab) {
             $tabKey = $tab['key'];

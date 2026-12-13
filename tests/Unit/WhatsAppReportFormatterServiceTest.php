@@ -42,7 +42,7 @@ class WhatsAppReportFormatterServiceTest extends TestCase
         $this->formatter = app(WhatsAppReportFormatterService::class);
     }
 
-    public function test_formats_whatsapp_markdown_with_title_and_real_data(): void
+    public function test_formats_whatsapp_markdown_without_title_and_with_real_data(): void
     {
         // 1. Fill Today's Overview items
         $overviewSection = $this->report->sections()->where('section_key', 'todays_overview')->first();
@@ -64,8 +64,9 @@ class WhatsAppReportFormatterServiceTest extends TestCase
 
         $markdown = $this->formatter->format($this->report);
 
-        // Asserts WhatsApp title
-        $this->assertStringContainsString('*DAILY REPORT — 24 NOVEMBER 2026*', $markdown);
+        // Asserts no WhatsApp title/date heading
+        $this->assertStringNotContainsString('*DAILY REPORT — 24 NOVEMBER 2026*', $markdown);
+        $this->assertStringNotContainsString('DAILY REPORT', $markdown);
 
         // Asserts greeting and intro always present
         $this->assertStringContainsString('Dear Bapak and Ibu,', $markdown);
@@ -99,7 +100,7 @@ class WhatsAppReportFormatterServiceTest extends TestCase
         // Newly created report with empty sections
         $markdown = $this->formatter->format($this->report);
 
-        $this->assertStringContainsString('*DAILY REPORT — 24 NOVEMBER 2026*', $markdown);
+        $this->assertStringNotContainsString('*DAILY REPORT — 24 NOVEMBER 2026*', $markdown);
         $this->assertStringContainsString('*Today\'s Overview*', $markdown);
         $this->assertStringContainsString('- (No items reported)', $markdown);
         $this->assertStringContainsString('*Guest Experience & Concern*', $markdown);

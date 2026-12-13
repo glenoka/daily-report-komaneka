@@ -67,7 +67,7 @@ class WhatsAppMarkdownTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('WhatsApp Report / Markdown Preview');
         $response->assertSee('Copy WhatsApp report');
-        $response->assertSee('*DAILY REPORT — 24 NOVEMBER 2026*', false);
+        $response->assertDontSee('*DAILY REPORT — 24 NOVEMBER 2026*', false);
         $response->assertSee('- Occupancy: 85.00%', false);
         $response->assertSee('Dear Bapak and Ibu', false);
     }
@@ -85,7 +85,7 @@ class WhatsAppMarkdownTest extends TestCase
         $component->call('openWhatsAppModal', $this->report1->id)
             ->assertSet('showWhatsAppModal', true)
             ->assertSet('selectedReportId', $this->report1->id)
-            ->assertSee('*DAILY REPORT — 24 NOVEMBER 2026*', false)
+            ->assertDontSee('*DAILY REPORT — 24 NOVEMBER 2026*', false)
             ->assertSee('- Occupancy: 85.00%', false)
             ->assertSee('Copy report');
 

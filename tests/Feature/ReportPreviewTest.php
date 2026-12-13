@@ -79,7 +79,7 @@ class ReportPreviewTest extends TestCase
             ->assertSee('We are pleased to share daily report')
             ->assertSee('WhatsApp Report / Markdown Preview')
             ->assertSee('Copy WhatsApp report')
-            ->assertSee('*DAILY REPORT — 24 NOVEMBER 2026*', false);
+            ->assertDontSee('*DAILY REPORT — 24 NOVEMBER 2026*', false);
     }
 
     public function test_preview_renders_all_five_sections_in_official_template_order(): void
