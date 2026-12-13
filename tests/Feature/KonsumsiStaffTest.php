@@ -261,7 +261,7 @@ class KonsumsiStaffTest extends TestCase
         ]);
     }
 
-    public function test_future_consumption_date_refreshes_stale_snapshot_from_corrected_forecast(): void
+    public function test_future_consumption_date_refreshes_stale_snapshot_but_keeps_rooms_count(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-12-13 17:05:00'));
 
@@ -300,10 +300,13 @@ class KonsumsiStaffTest extends TestCase
         ]);
 
         // EA must be Expected check-ins (11), ED Expected check-outs (8) — not the stale 8/11.
+        // The "(N Rooms)" count is never removed: Rooms Projected is empty in
+        // the corrected forecast, so the stored room count (23) is kept.
         Livewire::actingAs($user)
             ->test(Index::class)
             ->assertSet('selectedDate', '2026-12-14')
-            ->assertViewHas('occ', '54.76%')
+            ->assertViewHas('occ', '54.76% (23 Rooms)')
+            ->assertViewHas('occRooms', '23 Rooms')
             ->assertViewHas('ea', '11')
             ->assertViewHas('ed', '8');
 
@@ -312,6 +315,6 @@ class KonsumsiStaffTest extends TestCase
             ->firstOrFail();
         $this->assertSame(11, $sheet->ea);
         $this->assertSame(8, $sheet->ed);
-        $this->assertNull($sheet->rooms_projected);
+        $this->assertSame(23, $sheet->rooms_projected);
     }
 }

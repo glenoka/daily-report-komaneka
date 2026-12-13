@@ -147,6 +147,8 @@ class Index extends Component
      * For today/tomorrow (not yet past) the live forecast wins whenever the
      * source report exists, so corrections to the forecast are reflected
      * instead of a stale snapshot taken before the report was edited.
+     * Exception: the "(N Rooms)" count on OCC is never removed — when the
+     * forecast's Rooms Projected is empty, the stored rooms count is kept.
      * For past (backdated) dates the stored snapshot wins, so old lists keep
      * working even after the source report is gone. Legacy snapshots
      * without rooms_projected fall back to the forecast for that one field.
@@ -164,11 +166,17 @@ class Index extends Component
         $forecast = $this->forecastStats($hotel, $date->copy()->subDay());
         $isPast = $date->toDateString() < Carbon::today()->toDateString();
 
+        $sheet = $this->findSheet($hotel, $date->toDateString());
+
         if (!$isPast && $forecast['has_forecast']) {
+            // Always keep the "(N Rooms)" count on OCC: fall back to the
+            // stored rooms count when Rooms Projected is empty in the forecast.
+            if ($forecast['rooms_projected'] === null && $sheet?->rooms_projected !== null) {
+                $forecast['rooms_projected'] = (int) $sheet->rooms_projected;
+            }
+
             return $forecast;
         }
-
-        $sheet = $this->findSheet($hotel, $date->toDateString());
 
         if ($sheet && $this->hasStoredStats($sheet)) {
             return [
@@ -209,6 +217,11 @@ class Index extends Component
         $updates = [];
         foreach (['occ', 'rooms_projected', 'ea', 'ed'] as $key) {
             if (!$isPast && $stats['has_forecast']) {
+                // Rooms Projected is never cleared: an empty forecast value
+                // keeps the stored room count for the OCC "(N Rooms)" suffix.
+                if ($key === 'rooms_projected' && $stats[$key] === null) {
+                    continue;
+                }
                 // Live forecast is authoritative, including cleared (null) fields.
                 if ($sheet?->{$key} !== $stats[$key]) {
                     $updates[$key] = $stats[$key];
