@@ -167,9 +167,10 @@ class KonsumsiStaffTest extends TestCase
             ->assertViewHas('ed', '2');
     }
 
-    public function test_stored_snapshot_wins_over_later_report_changes(): void
+    public function test_stored_snapshot_wins_over_later_report_changes_for_past_dates(): void
     {
-        Carbon::setTestNow(Carbon::parse('2026-12-09 10:00:00'));
+        // Consumption date 2026-12-10 is already past at 2026-12-11: frozen snapshot wins.
+        Carbon::setTestNow(Carbon::parse('2026-12-11 10:00:00'));
 
         [$hotel, $user] = $this->createHotelAndAdmin();
 
@@ -206,6 +207,7 @@ class KonsumsiStaffTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(Index::class)
+            ->set('selectedDate', '2026-12-10')
             ->assertViewHas('occ', '40.50% (3 Rooms)')
             ->assertViewHas('occRooms', '3 Rooms')
             ->assertViewHas('ea', '3')
@@ -257,5 +259,59 @@ class KonsumsiStaffTest extends TestCase
             'occ'             => 34.0,
             'rooms_projected' => 18,
         ]);
+    }
+
+    public function test_future_consumption_date_refreshes_stale_snapshot_from_corrected_forecast(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-13 17:05:00'));
+
+        [$hotel, $user] = $this->createHotelAndAdmin();
+
+        // Snapshot taken earlier, before the forecast was corrected.
+        KonsumsiStaff::create([
+            'hotel_id'    => $hotel->id,
+            'report_date' => '2026-12-14',
+            'occ'         => 54.76,
+            'rooms_projected' => 23,
+            'ea'          => 8,
+            'ed'          => 11,
+            'rows'        => KonsumsiStaff::defaultRows(),
+        ]);
+
+        $report = DailyReport::create([
+            'hotel_id'    => $hotel->id,
+            'created_by'  => $user->id,
+            'report_date' => '2026-12-13',
+            'status'      => 'finalized',
+        ]);
+
+        ReportSection::create([
+            'daily_report_id' => $report->id,
+            'tab_key'         => 'general_information',
+            'section_key'     => 'forecast_tomorrow',
+            'title'           => 'Forecast for Tomorrow',
+            'sort_order'      => 1,
+            'data'            => [
+                'projected_occupancy' => 54.76,
+                'rooms_projected'     => '',
+                'expected_check_ins'  => 11,
+                'expected_check_outs' => 8,
+            ],
+        ]);
+
+        // EA must be Expected check-ins (11), ED Expected check-outs (8) — not the stale 8/11.
+        Livewire::actingAs($user)
+            ->test(Index::class)
+            ->assertSet('selectedDate', '2026-12-14')
+            ->assertViewHas('occ', '54.76%')
+            ->assertViewHas('ea', '11')
+            ->assertViewHas('ed', '8');
+
+        $sheet = KonsumsiStaff::where('hotel_id', $hotel->id)
+            ->whereDate('report_date', '2026-12-14')
+            ->firstOrFail();
+        $this->assertSame(11, $sheet->ea);
+        $this->assertSame(8, $sheet->ed);
+        $this->assertNull($sheet->rooms_projected);
     }
 }

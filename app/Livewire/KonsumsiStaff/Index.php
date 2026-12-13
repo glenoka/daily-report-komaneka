@@ -141,19 +141,31 @@ class Index extends Component
     /**
      * OCC / Rooms Projected / EA / ED for the selected consumption date.
      *
-     * Stored snapshot wins, so backdated lists keep working even after the
-     * source report is gone. Otherwise fall back to the "Forecast for
-     * Tomorrow" section of the previous day's report. Legacy snapshots
+     * EA = Forecast for Tomorrow > Expected check-ins, ED = Expected
+     * check-outs of the previous day's report.
+     *
+     * For today/tomorrow (not yet past) the live forecast wins whenever the
+     * source report exists, so corrections to the forecast are reflected
+     * instead of a stale snapshot taken before the report was edited.
+     * For past (backdated) dates the stored snapshot wins, so old lists keep
+     * working even after the source report is gone. Legacy snapshots
      * without rooms_projected fall back to the forecast for that one field.
      *
-     * @return array{occ: float|null, rooms_projected: int|null, ea: int|null, ed: int|null}
+     * @return array{occ: float|null, rooms_projected: int|null, ea: int|null, ed: int|null, has_forecast: bool}
      */
     protected function statsForDate(?Hotel $hotel, Carbon $date): array
     {
-        $empty = ['occ' => null, 'rooms_projected' => null, 'ea' => null, 'ed' => null];
+        $empty = ['occ' => null, 'rooms_projected' => null, 'ea' => null, 'ed' => null, 'has_forecast' => false];
 
         if (!$hotel) {
             return $empty;
+        }
+
+        $forecast = $this->forecastStats($hotel, $date->copy()->subDay());
+        $isPast = $date->toDateString() < Carbon::today()->toDateString();
+
+        if (!$isPast && $forecast['has_forecast']) {
+            return $forecast;
         }
 
         $sheet = $this->findSheet($hotel, $date->toDateString());
@@ -163,26 +175,32 @@ class Index extends Component
                 'occ' => (float) $sheet->occ,
                 'rooms_projected' => $sheet->rooms_projected !== null
                     ? (int) $sheet->rooms_projected
-                    : $this->forecastStats($hotel, $date->copy()->subDay())['rooms_projected'],
+                    : $forecast['rooms_projected'],
                 'ea'  => (int) $sheet->ea,
                 'ed'  => (int) $sheet->ed,
+                'has_forecast' => $forecast['has_forecast'],
             ];
         }
 
-        return $this->forecastStats($hotel, $date->copy()->subDay());
+        return $forecast;
     }
 
     /**
-     * Persist the forecast snapshot for a consumption date once it exists.
+     * Persist the forecast snapshot for a consumption date.
      *
-     * Only missing columns are filled so a snapshot is never rewritten by a
-     * later change to the source report.
+     * While the consumption date is today/in the future and the source
+     * report exists, stored stats are refreshed from the live forecast so
+     * later forecast corrections (OCC, Rooms Projected, Expected
+     * check-ins/outs) show up. Once the date is in the past the snapshot is
+     * frozen: only missing columns are filled, never rewritten.
      */
     protected function snapshotForecastStats(Hotel $hotel, string $date, ?KonsumsiStaff $sheet = null): void
     {
         $sheet ??= $this->findSheet($hotel, $date);
 
-        if ($sheet && $this->hasStoredStats($sheet) && $sheet->rooms_projected !== null) {
+        $isPast = $date < Carbon::today()->toDateString();
+
+        if ($isPast && $sheet && $this->hasStoredStats($sheet) && $sheet->rooms_projected !== null) {
             return;
         }
 
@@ -190,7 +208,12 @@ class Index extends Component
 
         $updates = [];
         foreach (['occ', 'rooms_projected', 'ea', 'ed'] as $key) {
-            if ($stats[$key] !== null && $sheet?->{$key} === null) {
+            if (!$isPast && $stats['has_forecast']) {
+                // Live forecast is authoritative, including cleared (null) fields.
+                if ($sheet?->{$key} !== $stats[$key]) {
+                    $updates[$key] = $stats[$key];
+                }
+            } elseif ($stats[$key] !== null && $sheet?->{$key} === null) {
                 $updates[$key] = $stats[$key];
             }
         }
@@ -199,10 +222,13 @@ class Index extends Component
             return;
         }
 
-        if ($sheet === null) {
-            $updates['rows']       = $this->rows ?: KonsumsiStaff::defaultRows();
-            $updates['updated_by'] = auth()->id();
+        if ($sheet !== null) {
+            $sheet->update($updates);
+            return;
         }
+
+        $updates['rows']       = $this->rows ?: KonsumsiStaff::defaultRows();
+        $updates['updated_by'] = auth()->id();
 
         KonsumsiStaff::updateOrCreate(
             [
@@ -221,11 +247,11 @@ class Index extends Component
     /**
      * Read "Forecast for Tomorrow" from the report prepared on $reportDate.
      *
-     * @return array{occ: float|null, rooms_projected: int|null, ea: int|null, ed: int|null}
+     * @return array{occ: float|null, rooms_projected: int|null, ea: int|null, ed: int|null, has_forecast: bool}
      */
     protected function forecastStats(Hotel $hotel, Carbon $reportDate): array
     {
-        $stats = ['occ' => null, 'rooms_projected' => null, 'ea' => null, 'ed' => null];
+        $stats = ['occ' => null, 'rooms_projected' => null, 'ea' => null, 'ed' => null, 'has_forecast' => false];
 
         $report = DailyReport::where('hotel_id', $hotel->id)
             ->whereDate('report_date', $reportDate->toDateString())
@@ -233,6 +259,7 @@ class Index extends Component
             ->first();
 
         $section = $report?->sections->firstWhere('section_key', 'forecast_tomorrow');
+        $stats['has_forecast'] = $section !== null;
         $data    = is_array($section?->data) ? $section->data : [];
 
         if (isset($data['projected_occupancy']) && $data['projected_occupancy'] !== '' && $data['projected_occupancy'] !== null) {
@@ -255,6 +282,16 @@ class Index extends Component
 
         if (isset($data['expected_check_outs']) && $data['expected_check_outs'] !== '' && $data['expected_check_outs'] !== null) {
             $stats['ed'] = (int) $data['expected_check_outs'];
+        }
+
+        // Legacy reports may only carry the formatted "Check-ins: N Rooms" lines.
+        if (!empty($section?->content)) {
+            if ($stats['ea'] === null && preg_match('/^Check-ins:\s*(\d+)/mi', (string) $section->content, $matches)) {
+                $stats['ea'] = (int) $matches[1];
+            }
+            if ($stats['ed'] === null && preg_match('/^Check-outs:\s*(\d+)/mi', (string) $section->content, $matches)) {
+                $stats['ed'] = (int) $matches[1];
+            }
         }
 
         return $stats;
