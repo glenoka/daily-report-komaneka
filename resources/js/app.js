@@ -1,6 +1,5 @@
 import './bootstrap';
 import { initListPasteHandler } from './list-normalizer';
-import { initBlueMonkeyLogo } from './blue-monkey-logo';
 
 const onDomReady = (callback) => {
     if (document.readyState === 'loading') {
@@ -12,9 +11,6 @@ const onDomReady = (callback) => {
 
 // Initialize paste auto-clean handler
 onDomReady(() => initListPasteHandler());
-
-// Initialize Blue Monkey header mascot (no-op on pages without it)
-onDomReady(() => initBlueMonkeyLogo());
 
 // Load the Popover polyfill only in browsers that do not implement it.
 const popoverReady = Object.hasOwn(HTMLElement.prototype, 'popover')
