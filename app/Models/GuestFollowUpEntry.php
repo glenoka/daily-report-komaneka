@@ -13,6 +13,7 @@ class GuestFollowUpEntry extends Model
         'note',
         'flag_warning',
         'flag_danger',
+        'is_showing_room',
         'sort_order',
         'updated_by',
     ];
@@ -22,6 +23,7 @@ class GuestFollowUpEntry extends Model
         return [
             'flag_warning' => 'boolean',
             'flag_danger'  => 'boolean',
+            'is_showing_room' => 'boolean',
         ];
     }
 

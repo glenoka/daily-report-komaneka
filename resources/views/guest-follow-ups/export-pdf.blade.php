@@ -193,10 +193,10 @@
         <span class="stat-pill">{{ $entries->count() }} Rooms</span>
         <span class="stat-pill">{{ $filled }} Notes</span>
         @if($warns > 0)
-            <span class="stat-pill stat-warn"><strong>!</strong> {{ $warns }} Warning</span>
+            <span class="stat-pill stat-warn"><strong>!</strong> {{ $warns }} Attention</span>
         @endif
         @if($dangers > 0)
-            <span class="stat-pill stat-dang"><strong>!!</strong> {{ $dangers }} Danger</span>
+            <span class="stat-pill stat-dang"><strong>!!</strong> {{ $dangers }} Urgent</span>
         @endif
     </div>
 

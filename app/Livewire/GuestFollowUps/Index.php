@@ -32,6 +32,9 @@ class Index extends Component
     /** @var array<int, bool> */
     public array $roomDangers = [];
 
+    /** @var array<int, bool> */
+    public array $roomShowings = [];
+
     /** @var array<int, string> */
     public array $specialNoteContents = [];
 
@@ -87,15 +90,17 @@ class Index extends Component
     {
         $hotel = $this->resolveHotel();
 
-        $sheet = GuestFollowUp::firstOrCreate(
-            [
+        $sheet = GuestFollowUp::where('hotel_id', $hotel->id)
+            ->whereDate('follow_up_date', $this->selectedDate)
+            ->first();
+
+        if (!$sheet) {
+            $sheet = GuestFollowUp::create([
                 'hotel_id'       => $hotel->id,
                 'follow_up_date' => $this->selectedDate,
-            ],
-            [
-                'created_by' => auth()->id(),
-            ]
-        );
+                'created_by'     => auth()->id(),
+            ]);
+        }
 
         if ($sheet->entries()->count() === 0) {
             foreach (GuestFollowUp::defaultRoomNumbers() as $idx => $roomNo) {
@@ -129,11 +134,13 @@ class Index extends Component
         $this->roomNotes    = [];
         $this->roomWarnings = [];
         $this->roomDangers  = [];
+        $this->roomShowings = [];
 
         foreach ($sheet->entries as $entry) {
             $this->roomNotes[$entry->id]    = (string) ($entry->note ?? '');
             $this->roomWarnings[$entry->id] = (bool) ($entry->flag_warning ?? false);
             $this->roomDangers[$entry->id]  = (bool) ($entry->flag_danger ?? false);
+            $this->roomShowings[$entry->id] = (bool) ($entry->is_showing_room ?? false);
         }
 
         $this->specialNoteContents = [];
@@ -192,7 +199,9 @@ class Index extends Component
             'updated_by' => auth()->id(),
         ];
         if ($newState) {
-            $updates[$otherColumn] = false;
+            // Flags are mutually exclusive: only one of Showing/Warning/Danger.
+            $updates[$otherColumn]     = false;
+            $updates['is_showing_room'] = false;
         }
 
         $entry->update($updates);
@@ -200,18 +209,53 @@ class Index extends Component
         if ($flag === 'warning') {
             $this->roomWarnings[$entryId] = $newState;
             if ($newState) {
-                $this->roomDangers[$entryId] = false;
+                $this->roomDangers[$entryId]  = false;
+                $this->roomShowings[$entryId] = false;
             }
         } else {
             $this->roomDangers[$entryId] = $newState;
             if ($newState) {
                 $this->roomWarnings[$entryId] = false;
+                $this->roomShowings[$entryId] = false;
             }
         }
 
-        $label = $flag === 'warning' ? 'Warning' : 'Danger';
+        $label = $flag === 'warning' ? 'Attention' : 'Urgent';
         $state = $newState ? 'ON' : 'OFF';
         $this->lastSavedMessage = "{$label} flag {$state} — Room {$entry->room_number}";
+    }
+
+    /**
+     * Toggle the Showing Room mark for a room. Flags are mutually
+     * exclusive: only one of Showing/Warning/Danger can be active, so
+     * turning Showing on clears Warning and Danger (and vice versa).
+     */
+    public function toggleShowingRoom(int $entryId): void
+    {
+        $sheet = $this->getOrCreateSheet();
+        $entry = $sheet->entries()->whereKey($entryId)->firstOrFail();
+
+        $newState = !((bool) $entry->is_showing_room);
+
+        $updates = [
+            'is_showing_room' => $newState,
+            'updated_by'      => auth()->id(),
+        ];
+        if ($newState) {
+            $updates['flag_warning'] = false;
+            $updates['flag_danger']  = false;
+        }
+
+        $entry->update($updates);
+
+        $this->roomShowings[$entryId] = $newState;
+        if ($newState) {
+            $this->roomWarnings[$entryId] = false;
+            $this->roomDangers[$entryId]  = false;
+        }
+
+        $state = $newState ? 'ON' : 'OFF';
+        $this->lastSavedMessage = "Showing room {$state} — Room {$entry->room_number}";
     }
 
     public function loadRoomHistory(int $entryId): void
@@ -272,6 +316,7 @@ class Index extends Component
         $this->roomNotes[$entry->id]    = '';
         $this->roomWarnings[$entry->id] = false;
         $this->roomDangers[$entry->id]  = false;
+        $this->roomShowings[$entry->id] = false;
         $this->newRoomNumber            = '';
 
         $hash = $this->recordHistory(
@@ -449,7 +494,7 @@ class Index extends Component
         $prevDate     = Carbon::parse($this->selectedDate)->subDay()->toDateString();
 
         $prevSheet = GuestFollowUp::where('hotel_id', $hotel->id)
-            ->where('follow_up_date', $prevDate)
+            ->whereDate('follow_up_date', $prevDate)
             ->with(['entries', 'specialNotes'])
             ->first();
 
@@ -471,17 +516,25 @@ class Index extends Component
                 $oldNote = $currNote;
                 $newNote = $prevNote;
 
+                // Flags are mutually exclusive; legacy rows with several flags
+                // on keep only the highest-priority one (Danger > Warning > Showing).
+                $prevWarning = (bool) ($prevEntry?->flag_warning ?? false);
+                $prevDanger  = (bool) ($prevEntry?->flag_danger ?? false);
+                $prevShowing = (bool) ($prevEntry?->is_showing_room ?? false) && !$prevWarning && !$prevDanger;
+
                 $updates = [
-                    'note'         => $prevNote,
-                    'flag_warning' => (bool) ($prevEntry?->flag_warning ?? false),
-                    'flag_danger'  => (bool) ($prevEntry?->flag_danger ?? false),
-                    'updated_by'   => auth()->id(),
+                    'note'            => $prevNote,
+                    'flag_warning'    => $prevWarning,
+                    'flag_danger'     => $prevDanger,
+                    'is_showing_room' => $prevShowing,
+                    'updated_by'      => auth()->id(),
                 ];
                 $entry->update($updates);
 
                 $this->roomNotes[$entry->id]    = $prevNote;
-                $this->roomWarnings[$entry->id] = (bool) ($prevEntry?->flag_warning ?? false);
-                $this->roomDangers[$entry->id]  = (bool) ($prevEntry?->flag_danger ?? false);
+                $this->roomWarnings[$entry->id] = $prevWarning;
+                $this->roomDangers[$entry->id]  = $prevDanger;
+                $this->roomShowings[$entry->id] = $prevShowing;
 
                 if ($oldNote !== $newNote) {
                     $this->recordHistory(

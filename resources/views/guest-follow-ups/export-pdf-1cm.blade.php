@@ -94,6 +94,7 @@
         }
         .room-warn { color: #d97706; }
         .room-dang { color: #dc2626; }
+        .room-showing { color: #4f46e5; }
 
         .flag-warn-icon {
             font-size: 7.5pt;
@@ -105,6 +106,12 @@
             font-size: 7.5pt;
             font-weight: bold;
             color: #dc2626;
+            margin-left: 1.5pt;
+        }
+        .flag-showing-icon {
+            font-size: 6pt;
+            font-weight: bold;
+            color: #4f46e5;
             margin-left: 1.5pt;
         }
 
@@ -170,11 +177,11 @@
         <tbody>
             @foreach ($entries as $entry)
                 @php
-                    $roomClass = $entry->flag_danger ? 'room-dang' : ($entry->flag_warning ? 'room-warn' : '');
+                    $roomClass = $entry->flag_danger ? 'room-dang' : ($entry->flag_warning ? 'room-warn' : ($entry->is_showing_room ? 'room-showing' : ''));
                 @endphp
                 <tr>
                     <td class="room-no">
-                        <span class="{{ $roomClass }}">{{ $entry->room_number }}</span>@if($entry->flag_warning)<span class="flag-warn-icon">!</span>@endif@if($entry->flag_danger)<span class="flag-dang-icon">!!</span>@endif
+                        <span class="{{ $roomClass }}">{{ $entry->room_number }}</span>@if($entry->is_showing_room)<span class="flag-showing-icon">SHOWING</span>@endif@if($entry->flag_warning)<span class="flag-warn-icon">!</span>@endif@if($entry->flag_danger)<span class="flag-dang-icon">!!</span>@endif
                     </td>
                     <td>
                         @if(trim((string)$entry->note) !== '')

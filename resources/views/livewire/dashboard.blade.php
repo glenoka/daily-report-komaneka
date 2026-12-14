@@ -133,7 +133,7 @@
                               style="{{ $isUrgent
                                   ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;'
                                   : 'background:#fef3c7;color:#b45309;border:1px solid #fcd34d;' }}">
-                            {{ $isUrgent ? 'Urgent' : 'Warning' }}
+                            {{ $isUrgent ? 'Urgent' : 'Attention' }}
                         </span>
                     </div>
                 @endforeach

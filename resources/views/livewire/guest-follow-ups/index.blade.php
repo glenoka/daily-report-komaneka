@@ -329,10 +329,10 @@
         <span class="badge badge--accent">{{ $filledCount }} filled</span>
         <span class="badge badge--neutral">{{ $entries->count() }} rooms</span>
         @if(($warningCount ?? 0) > 0)
-            <span class="badge" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;">⚠ {{ $warningCount }} Warning</span>
+            <span class="badge" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;">⚠ {{ $warningCount }} Attention</span>
         @endif
         @if(($dangerCount ?? 0) > 0)
-            <span class="badge" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">● {{ $dangerCount }} Danger</span>
+            <span class="badge" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">● {{ $dangerCount }} Urgent</span>
         @endif
     </div>
 
@@ -376,7 +376,7 @@
                     <tr class="bg-surface-muted/60 text-[11px] font-semibold uppercase tracking-wider text-ink-muted border-b border-slate-100">
                         <th class="px-4 py-3" style="width:110px;">No. Kamar</th>
                         <th class="px-4 py-3">Note / Catatan</th>
-                        <th class="px-3 py-3 text-center" style="width:76px;">Flag</th>
+                        <th class="px-3 py-3 text-center" style="width:64px;">Flag</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -385,21 +385,29 @@
                             $hasNote   = trim((string)($roomNotes[$entry->id] ?? $entry->note)) !== '';
                             $isWarning = (bool)($roomWarnings[$entry->id] ?? false);
                             $isDanger  = (bool)($roomDangers[$entry->id]  ?? false);
+                            $isShowing = (bool)($roomShowings[$entry->id] ?? false);
                         @endphp
                         <tr class="hover:bg-surface-muted/40 transition-colors"
                             wire:key="entry-{{ $entry->id }}"
                             x-data="{
                                 warn: {{ $isWarning ? 'true' : 'false' }},
                                 danger: {{ $isDanger ? 'true' : 'false' }},
+                                showing: {{ $isShowing ? 'true' : 'false' }},
+                                flagMenuOpen: false,
                                 async toggleWarn() {
                                     this.warn = !this.warn;
-                                    if (this.warn) this.danger = false;
+                                    if (this.warn) { this.danger = false; this.showing = false; }
                                     await $wire.toggleFlag({{ $entry->id }}, 'warning');
                                 },
                                 async toggleDanger() {
                                     this.danger = !this.danger;
-                                    if (this.danger) this.warn = false;
+                                    if (this.danger) { this.warn = false; this.showing = false; }
                                     await $wire.toggleFlag({{ $entry->id }}, 'danger');
+                                },
+                                async toggleShowing() {
+                                    this.showing = !this.showing;
+                                    if (this.showing) { this.warn = false; this.danger = false; }
+                                    await $wire.toggleShowingRoom({{ $entry->id }});
                                 },
                                 async openHistory() {
                                     const store = Alpine.store('historyModal');
@@ -422,7 +430,9 @@
                                             ? 'background:#fee2e2;color:#b91c1c;box-shadow:inset 0 0 0 1px #fca5a5;'
                                             : (warn
                                                 ? 'background:#fef3c7;color:#b45309;box-shadow:inset 0 0 0 1px #fcd34d;'
-                                                : '')"
+                                                : (showing
+                                                    ? 'background:#e0e7ff;color:#3730a3;box-shadow:inset 0 0 0 1px #a5b4fc;'
+                                                    : ''))"
                                     >
                                         {{ $entry->room_number }}
                                     </span>
@@ -463,6 +473,10 @@
                                     }"
                                     class="flex items-start gap-1"
                                 >
+                                    <span x-show="showing" x-cloak
+                                          class="shrink-0 mt-1 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full"
+                                          style="background:#e0e7ff;color:#3730a3;border:1px solid #a5b4fc;">Showing</span>
+
                                     <textarea
                                         wire:key="ta-{{ $entry->id }}"
                                         x-model="val"
@@ -491,34 +505,74 @@
                                 </div>
                             </td>
 
-                            {{-- Flag Column – Warning & Danger icons (icon-only color, no background) --}}
-                            <td class="px-3 py-2.5 whitespace-nowrap">
-                                <div class="flex items-center justify-center gap-1.5 flex-nowrap">
-                                    {{-- Warning button (amber/yellow, icon color only) --}}
+                            {{-- Flag Column – single ⋮ button opening a dropdown (Showing / Attention / Urgent) --}}
+                            <td class="px-3 py-2.5 whitespace-nowrap relative">
+                                <div class="flex items-center justify-center">
                                     <button
                                         type="button"
-                                        @click="toggleWarn()"
-                                        :title="warn ? 'Warning aktif – klik matikan' : 'Tandai Warning (perlu dicek)'"
-                                        :style="warn ? 'color:#d97706;' : 'color:#9ca3af;'"
-                                        class="h-7 w-7 inline-flex items-center justify-center rounded-lg transition-colors"
+                                        @click="flagMenuOpen = !flagMenuOpen"
+                                        :aria-expanded="flagMenuOpen"
+                                        aria-haspopup="true"
+                                        :title="danger ? 'Urgent aktif' : (warn ? 'Attention aktif' : (showing ? 'Showing room aktif' : 'Flag kamar'))"
+                                        :style="danger ? 'color:#dc2626;' : (warn ? 'color:#d97706;' : (showing ? 'color:#4f46e5;' : 'color:#9ca3af;'))"
+                                        class="h-7 w-7 inline-flex items-center justify-center rounded-lg transition-colors hover:bg-surface-muted cursor-pointer"
                                     >
-                                        <svg class="h-4 w-4" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <circle cx="12" cy="5" r="1.8"/>
+                                            <circle cx="12" cy="12" r="1.8"/>
+                                            <circle cx="12" cy="19" r="1.8"/>
                                         </svg>
                                     </button>
 
-                                    {{-- Danger button (red, icon color only) --}}
-                                    <button
-                                        type="button"
-                                        @click="toggleDanger()"
-                                        :title="danger ? 'Danger aktif – klik matikan' : 'Tandai Danger (perlu manager)'"
-                                        :style="danger ? 'color:#dc2626;' : 'color:#9ca3af;'"
-                                        class="h-7 w-7 inline-flex items-center justify-center rounded-lg transition-colors"
-                                    >
-                                        <svg class="h-4 w-4" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
-                                        </svg>
-                                    </button>
+                                    <div x-show="flagMenuOpen" x-cloak
+                                         x-transition:enter="transition ease-out duration-100"
+                                         x-transition:enter-start="opacity-0 scale-95"
+                                         x-transition:enter-end="opacity-100 scale-100"
+                                         x-transition:leave="transition ease-in duration-75"
+                                         x-transition:leave-start="opacity-100 scale-100"
+                                         x-transition:leave-end="opacity-0 scale-95"
+                                         @click.outside="flagMenuOpen = false"
+                                         class="absolute right-0 top-full mt-1 z-50 w-44 rounded-xl border border-line bg-surface shadow-lg p-1.5 space-y-0.5">
+                                        <button
+                                            type="button"
+                                            @click="toggleShowing(); flagMenuOpen = false"
+                                            class="flex w-full items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                                            :class="showing ? 'bg-[#e0e7ff] text-[#3730a3] font-semibold' : 'text-ink-muted hover:bg-surface-muted'"
+                                        >
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                                                <circle cx="12" cy="12" r="3"/>
+                                            </svg>
+                                            <span>Showing</span>
+                                            <svg x-show="showing" class="h-3.5 w-3.5 ml-auto shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            @click="toggleWarn(); flagMenuOpen = false"
+                                            class="flex w-full items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                                            :class="warn ? 'bg-[#fef3c7] text-[#b45309] font-semibold' : 'text-ink-muted hover:bg-surface-muted'"
+                                        >
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                                            </svg>
+                                            <span>Attention</span>
+                                            <svg x-show="warn" class="h-3.5 w-3.5 ml-auto shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            @click="toggleDanger(); flagMenuOpen = false"
+                                            class="flex w-full items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                                            :class="danger ? 'bg-[#fee2e2] text-[#b91c1c] font-semibold' : 'text-ink-muted hover:bg-surface-muted'"
+                                        >
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+                                            </svg>
+                                            <span>Urgent</span>
+                                            <svg x-show="danger" class="h-3.5 w-3.5 ml-auto shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                        </button>
+                                    </div>
                                 </div>
                             </td>
                         </tr>
