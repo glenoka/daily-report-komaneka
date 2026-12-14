@@ -24,17 +24,17 @@
         <header class="nav-capsule print:hidden">
             <div class="nav-capsule__inner">
                 <!-- Brand -->
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 min-w-0 shrink-0">
-                    <img src="{{ asset('images/luga_logo.png') }}"
-                         alt="{{ config('app.name', 'Daily Report') }}"
-                         class="h-8 w-8 rounded-lg object-contain shrink-0">
-                    <div class="min-w-0">
-                        <p class="text-sm font-bold leading-tight text-ink whitespace-nowrap">Daily Report</p>
-                        <p class="hidden sm:block text-[11px] text-ink-muted truncate max-w-44">
-                            {{ auth()->user()->hotel?->name ?? 'Hospitality Portal' }}
-                        </p>
-                    </div>
-                </a>
+                <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+                    @include('partials.blue-monkey-logo')
+                    <a href="{{ route('dashboard') }}" class="min-w-0">
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold leading-tight text-ink whitespace-nowrap">Daily Report</p>
+                            <p class="hidden sm:block text-[11px] text-ink-muted truncate max-w-44">
+                                {{ auth()->user()->hotel?->name ?? 'Hospitality Portal' }}
+                            </p>
+                        </div>
+                    </a>
+                </div>
 
                 <!-- Desktop Navigation -->
                 <nav class="hidden md:flex items-center gap-1 min-w-0" aria-label="Primary navigation">
